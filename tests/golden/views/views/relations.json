@@ -1,0 +1,54 @@
+{
+ "edges": [
+  [
+   "1b2c3d4e",
+   "7c91e2ab"
+  ],
+  [
+   "c0c0c0c0",
+   "4a8b10cd"
+  ]
+ ],
+ "nodes": {
+  "1b2c3d4e": {
+   "back": [],
+   "out": [
+    {
+     "id": "7c91e2ab",
+     "label": "the venue"
+    }
+   ],
+   "path": "topics/events.md"
+  },
+  "4a8b10cd": {
+   "back": [
+    {
+     "id": "c0c0c0c0",
+     "label": "reading group"
+    }
+   ],
+   "out": [],
+   "path": "topics/events.md"
+  },
+  "7c91e2ab": {
+   "back": [
+    {
+     "id": "1b2c3d4e",
+     "label": "the venue"
+    }
+   ],
+   "out": [],
+   "path": "topics/places.md"
+  },
+  "c0c0c0c0": {
+   "back": [],
+   "out": [
+    {
+     "id": "4a8b10cd",
+     "label": "reading group"
+    }
+   ],
+   "path": "topics/core.md"
+  }
+ }
+}

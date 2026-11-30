@@ -1,0 +1,12 @@
+# Offline replay config: the Writer/Reader replies come from JSON files (no API key needed).
+# To use real models instead, delete the [writer.llm]/[reader.llm] sections or pass
+#   --writer-model anthropic/claude-sonnet-5-5 --reader-model openai/gpt-4o
+seed = 0
+
+[writer.llm]
+provider = "scripted"
+script_file = "writer_replay.json"
+
+[reader.llm]
+provider = "scripted"
+script_file = "reader_replay.json"
