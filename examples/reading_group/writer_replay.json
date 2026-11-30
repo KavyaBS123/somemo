@@ -1,0 +1,6 @@
+[
+  "{\"thought\": \"Check whether memory already has this event.\", \"tool\": \"bm25_search\", \"args\": {\"query\": \"reading group\", \"path_filter\": \"topics/\"}}",
+  "{\"rationale\": \"New event.\", \"edits\": [{\"op\": \"upsert_paragraph\", \"path\": \"topics/events.md\", \"text\": \"The reading group meets on March 18[^d] at Riverside Library.[^p]\", \"footnotes\": {\"d\": \"Time: 2026-03-18; Sources: D1:1\", \"p\": \"Time: 2026-03-05; Sources: D1:1, D1:2\"}}]}",
+  "{\"thought\": \"Find the existing reading-group paragraph.\", \"tool\": \"bm25_search\", \"args\": {\"query\": \"reading group\", \"path_filter\": \"topics/\"}}",
+  "{\"rationale\": \"Venue changed: revise the existing unit in place and cite both sessions.\", \"edits\": [{\"op\": \"upsert_paragraph\", \"id\": \"0caf5cdf\", \"text\": \"The reading group meets on March 18[^d] at the Community Center; it moved from Riverside Library because the library is under repair.[^v]\", \"footnotes\": {\"d\": \"Time: 2026-03-18; Sources: D1:1, D2:1\", \"v\": \"Time: 2026-03-12; Sources: D1:1, D2:1\"}}]}"
+]

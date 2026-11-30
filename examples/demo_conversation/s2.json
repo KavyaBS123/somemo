@@ -1,0 +1,5 @@
+{"date": "2026-05-20", "messages": [
+  {"speaker": "user", "text": "My manager Priya asked me to own the Kestrel pipeline migration. Deadline is end of June."},
+  {"speaker": "assistant", "text": "That's a big project. What's being migrated?"},
+  {"speaker": "user", "text": "Moving the nightly batch jobs from Airflow to Dagster."}
+]}

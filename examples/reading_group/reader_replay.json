@@ -1,0 +1,6 @@
+[
+  "{\"thought\": \"Find the meeting.\", \"tool\": \"bm25_search\", \"args\": {\"query\": \"reading group meeting moved\"}}",
+  "{\"thought\": \"Confirm the date on the timeline.\", \"tool\": \"read_memory_file\", \"args\": {\"path\": \"timeline/2026/03/18.md\"}}",
+  "{\"thought\": \"Verify the reason in Source.\", \"tool\": \"read_memory_file\", \"args\": {\"path\": \"source/D2.md\"}}",
+  "{\"answer\": \"The reading group meets on March 18, 2026 at the Community Center. It moved from Riverside Library because the library is under repair.\", \"evidence\": [\"D1:1\", \"D2:1\"]}"
+]
