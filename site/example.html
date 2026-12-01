@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>opensomem Example</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="band top"><div class="wrap">
+<nav aria-label="Main"><a class="logo" href="./"><i></i>opensomem</a><a href="architecture.html">Architecture</a><a class="hide" href="example.html" aria-current="page">Example</a><a href="install.html">Install</a><a class="hide" href="https://pypi.org/project/opensomem/">PyPI</a><a class="btn sm" href="https://github.com/KavyaBS123/somemo">GitHub</a></nav>
+</div></div>
+
+<header class="band phead" style="padding-bottom:28px"><div class="wrap">
+<h1>Follow one real example</h1>
+<p class="lede">Two sessions about a reading group, then a question. Each step shows the actual file or message at that point. The example's files are in the GitHub repository under <code>examples/reading_group</code>.</p>
+</div></header>
+
+<section class="band" style="padding-top:0" id="example"><div class="wrap">
+<div class="ex">
+<ol class="list" id="list"></ol>
+<div class="panel">
+<div class="count" id="count"></div>
+<h3 id="stitle"></h3>
+<p id="stext"></p>
+<pre id="ssnip"></pre>
+<div class="dots" id="dots" aria-label="Steps"></div>
+<div class="ctrl"><button type="button" id="prev">Previous</button><button type="button" id="next">Next</button></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap sep">
+<h2>When a fact changes, the note is revised, not duplicated</h2>
+<p class="intro">The same note after each session. It keeps its ID <code>^0caf5cdf</code>, so links and timeline entries keep working, and it now cites both sessions.</p>
+<div class="cols" style="margin-top:22px">
+<div class="card"><h3>After session 1, 5 March</h3><pre>The reading group meets on March 18[^e1] at Riverside Library.[^e2] ^0caf5cdf
+
+[^e1]: Time: 2026-03-18; Sources: D1:1
+[^e2]: Time: 2026-03-05; Sources: D1:1, D1:2</pre></div>
+<div class="card"><h3>After session 2, 12 March</h3><pre>The reading group meets on March 18[^e1] at the Community Center; it moved from Riverside Library because the library is under repair.[^e2] ^0caf5cdf
+
+[^e1]: Time: 2026-03-18; Sources: D1:1, D2:1
+[^e2]: Time: 2026-03-12; Sources: D1:1, D2:1</pre></div>
+</div>
+<p class="note">Each footnote gives when it happened and which messages say so. <code>D2:1</code> means session 2, message 1, stored word for word in <code>source/D2.md</code>.</p>
+<div class="next" style="margin-top:28px"><a class="btn dark" href="install.html">Install and run it →</a><a class="btn" href="architecture.html">Architecture</a></div>
+</div></section>
+
+<footer class="band" style="padding-top:0"><div class="wrap sep" style="padding-top:32px">
+<p>opensomem is MIT-licensed, by Kavya. The SoMem method is the work of Fu, Qi, Zhang, Deng, Wang, Li, Wu and Zhao, <a href="https://arxiv.org/abs/2611.11929">“Can LLM Agents Organize Their Own Memory?”</a>; official implementation at <a href="https://github.com/Qi202/SoMem">github.com/Qi202/SoMem</a>.</p>
+<p style="margin:0"><a href="https://pypi.org/project/opensomem/">PyPI package</a> · <a href="https://github.com/KavyaBS123/somemo">GitHub</a></p>
+</div></footer>
+
+<script>
+{
+const steps=[
+ {t:'A conversation arrives',x:'Each chat session is handed over with its date. This is session 2 of the example, on 12 March.',c:'{"date": "2026-03-12", "messages": [\n  {"speaker": "user", "text": "We need to move the reading group\n    to the Community Center because the library is under repair."},\n  {"speaker": "assistant", "text": "Got it, the reading group moves\n    to the Community Center."}]}'},
+ {t:'Source keeps it word for word',x:'Plain code, no LLM, archives each message under an ID like D2:1, with a hash. Source is write-once: nothing can edit it later.',c:'source/D2.md\n\n## D2:1\n- Speaker: user\n- Observed: 2026-03-12\n- SHA256: 0b6d9933d670eec8…\n\nWe need to move the reading group to the Community Center because the library is under repair.'},
+ {t:'The Writer inspects memory',x:'The Writer searches the existing notes before writing, so it updates what is already there instead of adding a duplicate.',c:'Writer → bm25_search("reading group", path_filter="topics/")\n\n→ topics/events.md#^0caf5cdf\n  The reading group meets on March 18\n  at Riverside Library.'},
+ {t:'It proposes an edit',x:'The Writer never touches files. It sends a proposal: update paragraph ^0caf5cdf in place and cite both sessions.',c:'{"op": "upsert_paragraph", "id": "0caf5cdf",\n "text": "The reading group meets on March 18[^d] at the\n   Community Center; it moved from Riverside Library\n   because the library is under repair.[^v]",\n "footnotes": {\n   "d": "Time: 2026-03-18; Sources: D1:1, D2:1",\n   "v": "Time: 2026-03-12; Sources: D1:1, D2:1"}}'},
+ {t:'The validator checks it',x:'The edit is applied to a staged copy and every rule is checked. Here all pass, so it is installed.',c:'source_unchanged    ok\nsource_refs         ok   D1:1, D2:1 exist\nlinks               ok\nparagraph_contract  ok   ^0caf5cdf, 2 citations\ntime                ok\npaths               ok   topics/events.md\ncore                ok\n\n→ accepted, installed atomically'},
+ {t:'Topic is updated',x:'The paragraph keeps its ID. Each claim ends with a footnote giving its date and the Source messages behind it.',c:'topics/events.md\n\n# Events\n\nThe reading group meets on March 18[^e1] at the\nCommunity Center; it moved from Riverside Library\nbecause the library is under repair.[^e2] ^0caf5cdf\n\n[^e1]: Time: 2026-03-18; Sources: D1:1, D2:1\n[^e2]: Time: 2026-03-12; Sources: D1:1, D2:1'},
+ {t:'Views are rebuilt',x:'Code, not the LLM, regenerates the Timeline by date, the Graph of links and backlinks, and the list of recent notes.',c:'timeline/2026/03/18.md\n\n# 2026-03-18\n\n- The reading group meets on March 18\n  — topics/events.md#^0caf5cdf\n  — Sources: D1:1, D2:1'},
+ {t:'The Reader answers',x:'A read-only Reader searches the notes, checks the timeline, confirms the wording in Source, and answers with the message IDs it relied on.',c:'Q: When and where is the meeting, and why did it move?\n\nReader → bm25_search("reading group meeting moved")\nReader → read timeline/2026/03/18.md\nReader → read source/D2.md\n\nA: The reading group meets on March 18, 2026 at the\n   Community Center. It moved from Riverside Library\n   because the library is under repair.\n   evidence: D1:1, D2:1'}
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cur=0;
+$('list').innerHTML=steps.map(st=>`<li><button type="button">${esc(st.t)}</button></li>`).join('');
+$('dots').innerHTML=steps.map((st,i)=>`<button type="button" aria-label="Step ${i+1}: ${esc(st.t)}"></button>`).join('');
+const btns=()=>[...$('list').querySelectorAll('button')];
+function show(i){
+ cur=(i+steps.length)%steps.length;
+ const st=steps[cur];
+ $('count').textContent=`Step ${cur+1} of ${steps.length}`;
+ $('stitle').textContent=st.t;
+ $('stext').textContent=st.x;
+ $('ssnip').textContent=st.c;
+ btns().forEach((b,j)=>b.setAttribute('aria-current',j==cur));
+ [...$('dots').children].forEach((b,j)=>b.setAttribute('aria-current',j==cur));
+}
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(btns().indexOf(b))});
+$('dots').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show([...$('dots').children].indexOf(b))});
+$('prev').onclick=()=>show(cur-1);
+$('next').onclick=()=>show(cur+1);
+$('example').addEventListener('keydown',e=>{if(e.key=='ArrowRight')show(cur+1);if(e.key=='ArrowLeft')show(cur-1)});
+show(0);
+}
+</script>
+</body>
+</html>
