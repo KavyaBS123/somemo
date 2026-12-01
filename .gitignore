@@ -15,3 +15,6 @@ eval/config.toml
 .pkgbuild/
 dist/
 build/
+
+# local test workspaces (contain run logs and configs)
+demo_nvidia/
