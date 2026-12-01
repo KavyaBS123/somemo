@@ -14,7 +14,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
-from .llm import LLMClient
+from .llm import LLMClient, LLMError
 
 
 @dataclass
@@ -141,6 +141,8 @@ def run_agent(client: LLMClient, system: str, user: str, tools: dict[str, Tool],
                 obs = out if isinstance(out, str) else json.dumps(out, ensure_ascii=False, indent=1)
             except TypeError as exc:
                 obs = f"Error: bad arguments for {name}: {exc}"
+            except LLMError:
+                raise  # provider failure (e.g. embeddings quota): not the model's fault, never hide it
             except Exception as exc:  # tool errors are reported to the model, not raised
                 obs = f"Error: {exc}"
         step["observation"] = _clip(obs, 2000)

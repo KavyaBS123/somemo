@@ -73,8 +73,8 @@ class SoMem:
         return Reader(self.ws, self.reader_client, prompts=self.prompts, logger=self.logger, interface=interface)
 
     # ------------------------------------------------------------- write path
-    def ingest(self, messages: list[dict], date: str | None = None) -> IngestReport:
-        records = self.runtime.ingest_source(messages, date)
+    def ingest(self, messages: list[dict], date: str | None = None, ingested: str | None = None) -> IngestReport:
+        records = self.runtime.ingest_source(messages, date, ingested)
         session = records[0].session
         outcome = self.writer.write_session(session)
         report = IngestReport(session, [r.id for r in records], outcome)

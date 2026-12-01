@@ -1,0 +1,73 @@
+[
+ {
+  "id": "73edf740",
+  "path": "topics/core.md",
+  "line": 17,
+  "headings": [
+   "Core",
+   "Work Projects"
+  ],
+  "text": "Manager Priya asked user to own the Kestrel pipeline migration with deadline end of June.[^e4]\nMoving the nightly batch jobs from Airflow to Dagster.[^e5]",
+  "sources": [
+   "D2:1",
+   "D2:3"
+  ],
+  "session": 2
+ },
+ {
+  "id": "48af9911",
+  "path": "topics/maya.md",
+  "line": 5,
+  "headings": [
+   "Maya",
+   "Employment"
+  ],
+  "text": "Data engineer at Orion Labs, started this week.[^e1]",
+  "sources": [
+   "D1:1"
+  ],
+  "session": 1
+ },
+ {
+  "id": "349d5eb7",
+  "path": "topics/core.md",
+  "line": 22,
+  "headings": [
+   "Core",
+   "Recent memory units"
+  ],
+  "text": "(none yet) [^e1]",
+  "sources": [
+   "D1:1"
+  ],
+  "session": 1
+ },
+ {
+  "id": "fab6d1ac",
+  "path": "topics/core.md",
+  "line": 12,
+  "headings": [
+   "Core",
+   "User Preferences"
+  ],
+  "text": "Short answers for phone reading.[^e2]\nVegetarian diet.[^e3]",
+  "sources": [
+   "D1:3"
+  ],
+  "session": 1
+ },
+ {
+  "id": "5b0f7872",
+  "path": "topics/core.md",
+  "line": 5,
+  "headings": [
+   "Core",
+   "Memory files"
+  ],
+  "text": "topics/core.md [^e1]\nsource/: 2 session files (D1.md \u2026 D2.md) [^e1]\ntimeline/: 0 files [^e1]\nviews/: relations.md, recent.md, inventory.txt [^e1]",
+  "sources": [
+   "D1:1"
+  ],
+  "session": 1
+ }
+]

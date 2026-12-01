@@ -1,0 +1,3 @@
+You check citations in a memory written by an AI agent. You are given one statement from a memory paragraph (the paragraph is shown for context) and the conversation records the statement cites as evidence. Decide whether the cited records support the statement: they state it, or it follows directly from them, allowing for paraphrase and for date arithmetic from the record dates. If the statement asserts facts that the cited records do not contain, it is not supported, even if it might be true.
+
+Reply with exactly one JSON object and nothing else: {"reason": "<one sentence>", "supported": true or false}

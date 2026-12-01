@@ -30,6 +30,19 @@ from .markdown import (FOOTNOTE_MARK_RE, Block, FootnoteDef, TopicDoc, format_ev
 from .paths import UnsafePathError, check_rel_path, resolve_inside
 from .workspace import load_topics
 
+_TRAILING_ANCHORS_RE = re.compile(r"(?:[ \t]+\^[0-9a-f]{8})+[ \t]*$")
+
+
+def _strip_anchors(text: str) -> tuple[str, str | None]:
+    """Remove block anchors the model copied into paragraph text (the runtime appends the ID itself).
+
+    Returns (clean text, last stripped ID or None)."""
+    text = text.strip()
+    m = _TRAILING_ANCHORS_RE.search(text)
+    if not m:
+        return text, None
+    return text[: m.start()].rstrip(), m.group(0).split()[-1].lstrip("^")
+
 OPS = {"create_file", "write_file", "delete_file", "move_file", "upsert_paragraph",
        "delete_paragraph", "move_paragraph", "merge_paragraphs", "rename_heading"}
 
@@ -160,7 +173,8 @@ class _Applier:
         text = op.get("text")
         if not isinstance(text, str) or not text.strip():
             raise ValueError("text must be a non-empty string")
-        pid = op.get("id")
+        text, embedded = _strip_anchors(text)
+        pid = op.get("id") or embedded
         pid = str(pid).lstrip("^") if pid else None
         target = self.path(op["path"]) if op.get("path") else None
         if pid:
@@ -172,14 +186,14 @@ class _Applier:
             cur_path, idx = None, None
         if cur_path is not None and (target is None or target == cur_path):
             doc = self.docs[cur_path]
-            doc.blocks[idx].text = self.footnotes_in(doc, op.get("footnotes"), text.strip())
+            doc.blocks[idx].text = self.footnotes_in(doc, op.get("footnotes"), text)
             return
         if target is None:
             raise ValueError("path is required when creating a new paragraph")
         if cur_path is not None:  # exists elsewhere: move + replace
             self.docs[cur_path].blocks.pop(idx)
         doc = self.doc(target)
-        block = Block("para", self.footnotes_in(doc, op.get("footnotes"), text.strip()), pid=pid)
+        block = Block("para", self.footnotes_in(doc, op.get("footnotes"), text), pid=pid)
         doc.blocks.insert(self.insert_index(doc, op), block)
 
     def op_delete_paragraph(self, op):
@@ -221,7 +235,7 @@ class _Applier:
             odoc.blocks.pop(oidx)
             self.res.aliases[other] = keep
         keep_path, keep_idx = self.locate(keep)
-        keep_doc.blocks[keep_idx].text = self.footnotes_in(keep_doc, op.get("footnotes"), text.strip())
+        keep_doc.blocks[keep_idx].text = self.footnotes_in(keep_doc, op.get("footnotes"), _strip_anchors(text)[0])
         if op.get("path"):
             self.op_move_paragraph({"id": keep, "to": op["path"], "after_heading": op.get("after_heading")})
 

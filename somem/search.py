@@ -150,7 +150,7 @@ class HashingEmbedder:
         n = math.sqrt(sum(x * x for x in v)) or 1.0
         return [x / n for x in v]
 
-    def embed(self, texts: list[str]) -> list[list[float]]:
+    def embed(self, texts: list[str], input_type: str | None = None) -> list[list[float]]:
         return [self._vec(t) for t in texts]
 
 
@@ -161,12 +161,15 @@ class HTTPEmbedder:
         self.cfg, self.transport = cfg, transport
         self.name = f"{cfg.backend}-{cfg.model}"
 
-    def embed(self, texts: list[str]) -> list[list[float]]:
+    def embed(self, texts: list[str], input_type: str | None = None) -> list[list[float]]:
         c = self.cfg
         key = os.environ.get(c.api_key_env or {"openai": "OPENAI_API_KEY", "gemini": "GEMINI_API_KEY"}.get(c.backend, ""), "")
         if c.backend == "openai":
+            body: dict[str, Any] = {"model": c.model, "input": texts}
+            if input_type:
+                body["input_type"] = input_type
             data = self.transport((c.base_url or "https://api.openai.com/v1") + "/embeddings",
-                                  {"authorization": f"Bearer {key}"}, {"model": c.model, "input": texts}, 120)
+                                  {"authorization": f"Bearer {key}"}, body, 120)
             return [d["embedding"] for d in sorted(data["data"], key=lambda d: d["index"])]
         if c.backend == "ollama":
             data = self.transport((c.base_url or "http://localhost:11434") + "/api/embed", {},
@@ -181,27 +184,46 @@ class HTTPEmbedder:
         raise LLMError(f"unknown embedding backend {c.backend!r}")
 
 
+_EMBEDDER_FACTORY = None
+
+
+def set_embedder_factory(factory) -> None:
+    """Override how embedders are built (``factory(cfg) -> embedder``); ``None`` restores the default.
+
+    Used by the evaluation harness to route embedding calls through its own transport (quota handling,
+    request accounting) without threading an object through every Reader/Writer constructor."""
+    global _EMBEDDER_FACTORY
+    _EMBEDDER_FACTORY = factory
+
+
 def make_embedder(cfg: EmbeddingConfig):
+    if _EMBEDDER_FACTORY is not None:
+        return _EMBEDDER_FACTORY(cfg)
     return HashingEmbedder(cfg.dims) if cfg.backend == "hashing" else HTTPEmbedder(cfg)
 
 
 class CachedEmbedder:
-    def __init__(self, inner, cache_file: Path | None):
-        self.inner, self.cache_file = inner, cache_file
+    def __init__(self, inner, cache_file: Path | None, batch_size: int = 64):
+        self.inner, self.cache_file, self.batch_size = inner, cache_file, max(1, batch_size)
         self.cache: dict[str, list[float]] = {}
         if cache_file and cache_file.exists():
             self.cache = json.loads(cache_file.read_text())
 
-    def embed(self, texts: list[str]) -> list[list[float]]:
-        keys = [hashlib.sha256(t.encode()).hexdigest()[:24] for t in texts]
-        missing = [(k, t) for k, t in zip(keys, texts) if k not in self.cache]
-        for i in range(0, len(missing), 64):
-            chunk = missing[i:i + 64]
-            for (k, _), v in zip(chunk, self.inner.embed([t for _, t in chunk])):
-                self.cache[k] = v
-        if missing and self.cache_file:
-            self.cache_file.parent.mkdir(parents=True, exist_ok=True)
-            self.cache_file.write_text(json.dumps(self.cache))
+    def embed(self, texts: list[str], input_type: str | None = None) -> list[list[float]]:
+        prefix = f"{input_type}\0" if input_type else ""
+        keys = [hashlib.sha256((prefix + t).encode()).hexdigest()[:24] for t in texts]
+        missing = list({k: t for k, t in zip(keys, texts) if k not in self.cache}.items())
+        try:
+            for i in range(0, len(missing), self.batch_size):
+                chunk = missing[i:i + self.batch_size]
+                for (k, _), v in zip(chunk, self.inner.embed([t for _, t in chunk], input_type)):
+                    self.cache[k] = v
+        finally:  # keep what was embedded before a failure (e.g. a quota error mid-way)
+            if missing and self.cache_file:
+                self.cache_file.parent.mkdir(parents=True, exist_ok=True)
+                tmp = self.cache_file.with_suffix(".tmp")
+                tmp.write_text(json.dumps(self.cache))
+                os.replace(tmp, self.cache_file)
         return [self.cache[k] for k in keys]
 
 
@@ -220,8 +242,9 @@ class SearchIndex:
     def __init__(self, root: Path, cfg: Config, cache_dir: Path | None = None):
         self.root, self.cfg = Path(root), cfg
         inner = make_embedder(cfg.embedding)
-        cfile = cache_dir / "emb" / f"{inner.name.replace('/', '_')}.json" if cache_dir else None
-        self.embedder = CachedEmbedder(inner, cfile)
+        emb_dir = Path(cfg.embedding.cache_dir) if cfg.embedding.cache_dir else (cache_dir / "emb" if cache_dir else None)
+        cfile = emb_dir / f"{inner.name.replace('/', '_')}.json" if emb_dir else None
+        self.embedder = CachedEmbedder(inner, cfile, cfg.embedding.batch_size)
         self._fp: str | None = None
         self.passages: list[Passage] = []
         self.bm25: BM25 | None = None
@@ -261,9 +284,10 @@ class SearchIndex:
     def embedding_search(self, query: str, path_filter: str | None = None, date_range=None, top_k: int | None = None):
         self.refresh()
         if self.vectors is None:
-            self.vectors = self.embedder.embed([p.index_text for p in self.passages]) if self.passages else []
+            self.vectors = (self.embedder.embed([p.index_text for p in self.passages],
+                                                self.cfg.embedding.input_type_passage) if self.passages else [])
         allowed = self._filter(path_filter, date_range)
-        q = self.embedder.embed([query])[0]
+        q = self.embedder.embed([query], self.cfg.embedding.input_type_query)[0]
         return self._rank({i: cosine(q, self.vectors[i]) for i in allowed}, top_k)
 
     def hybrid_search(self, query: str, path_filter=None, date_range=None, top_k=None, k_rrf: int = 60):

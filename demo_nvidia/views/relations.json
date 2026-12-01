@@ -1,0 +1,30 @@
+{
+ "edges": [],
+ "nodes": {
+  "349d5eb7": {
+   "back": [],
+   "out": [],
+   "path": "topics/core.md"
+  },
+  "48af9911": {
+   "back": [],
+   "out": [],
+   "path": "topics/maya.md"
+  },
+  "5b0f7872": {
+   "back": [],
+   "out": [],
+   "path": "topics/core.md"
+  },
+  "73edf740": {
+   "back": [],
+   "out": [],
+   "path": "topics/core.md"
+  },
+  "fab6d1ac": {
+   "back": [],
+   "out": [],
+   "path": "topics/core.md"
+  }
+ }
+}

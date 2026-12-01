@@ -3,3 +3,10 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 demo_memory/
+.env
+
+# evaluation data, caches and run outputs
+eval/data/
+eval/cache/
+eval/runs/
+eval/config.toml
