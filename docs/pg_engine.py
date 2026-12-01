@@ -44,6 +44,39 @@ STATE = {"sm": None, "mode": None}
 KEY_ENV = "PLAYGROUND_API_KEY"
 
 
+def _recover_failed_generation(text):
+    """Some OpenAI-compatible hosts (e.g. Groq) reject a reply in which the model used native function calling
+    ({"name": "x.read_memory_file", "arguments": {...}}), returning it as error.failed_generation. That attempted
+    call is what we wanted; translate it into opensomem's plain-JSON protocol instead of failing."""
+    try:
+        err = json.loads(text).get("error") or {}
+    except (ValueError, AttributeError):
+        return None
+    fg = err.get("failed_generation") if isinstance(err, dict) else None
+    if not fg or err.get("code") != "tool_use_failed":
+        return None
+    try:
+        obj = json.loads(fg)
+    except ValueError:
+        return str(fg)
+    if isinstance(obj, list) and obj:
+        obj = obj[0]
+    if not isinstance(obj, dict):
+        return str(fg)
+    if "tool" in obj or "edits" in obj or "answer" in obj:
+        return json.dumps(obj)
+    name = str(obj.get("name") or obj.get("tool_name") or "").split(".")[-1]
+    args = obj.get("arguments", obj.get("parameters", {}))
+    if isinstance(args, str):
+        try:
+            args = json.loads(args)
+        except ValueError:
+            args = {}
+    if isinstance(args, dict) and ("edits" in args or "answer" in args):
+        return json.dumps(args)
+    return json.dumps({"tool": name, "args": args if isinstance(args, dict) else {}})
+
+
 def browser_transport(url, headers, body, timeout):
     """Synchronous XHR (allowed in a Web Worker). The key goes only to the provider's URL."""
     from js import XMLHttpRequest
@@ -63,6 +96,11 @@ def browser_transport(url, headers, body, timeout):
         raise LLMError("the browser blocked the request. This provider may not accept calls from web pages.")
     if status == 429 or status >= 500:
         raise RetryableError(f"HTTP {status}: {text[:300]}")
+    if status == 400:
+        recovered = _recover_failed_generation(text)
+        if recovered is not None:
+            post({"type": "note", "text": "The model used its provider's native tool calling; translated it and carried on."})
+            return {"choices": [{"message": {"content": recovered}}], "usage": {}}
     if status >= 400:
         raise LLMError(f"HTTP {status}: {text[:300]}")
     return json.loads(text)
@@ -140,22 +178,36 @@ def snapshot():
     return {"files": files, "core": core, "source": source, "timeline": timeline}
 
 
+def make_clients(c):
+    if c["mode"] == "example":
+        wr = LiveClient(LLMConfig(provider="scripted", model="example"), role="writer", script=list(c["writer_script"]))
+        rd = LiveClient(LLMConfig(provider="scripted", model="example"), role="reader", script=list(c["reader_script"]))
+        return wr, rd
+    os.environ[KEY_ENV] = c["key"]
+    provider = c["provider"]
+    common = dict(model=c["model"], base_url=c.get("base_url") or None, api_key_env=KEY_ENV, temperature=0.0,
+                  max_tokens=int(c.get("max_tokens") or 8192), timeout_s=180.0, max_retries=3, cache=False)
+    wr = LiveClient(LLMConfig(provider=provider, **common), role="writer", transport=browser_transport, sleep=time.sleep)
+    rd = LiveClient(LLMConfig(provider=provider, **common), role="reader", transport=browser_transport, sleep=time.sleep)
+    return wr, rd
+
+
+def reconfigure(c):
+    """Switch provider, model or key and keep everything already in memory."""
+    sm = STATE["sm"]
+    wr, rd = make_clients(dict(c, mode="live"))
+    sm.writer_client = sm.writer.client = wr
+    sm.reader_client = rd
+    sm.cfg.writer.llm, sm.cfg.reader.llm = wr.cfg, rd.cfg
+    STATE["mode"] = "live"
+    post({"type": "reconfigured", "snapshot": snapshot()})
+
+
 def setup(c):
     if ROOT.exists():
         shutil.rmtree(ROOT)
     cfg = Config(seed=0)
-    if c["mode"] == "example":
-        wr = LiveClient(LLMConfig(provider="scripted", model="example"), role="writer", script=list(c["writer_script"]))
-        rd = LiveClient(LLMConfig(provider="scripted", model="example"), role="reader", script=list(c["reader_script"]))
-    else:
-        os.environ[KEY_ENV] = c["key"]
-        provider = c["provider"]
-        common = dict(model=c["model"], base_url=c.get("base_url") or None, api_key_env=KEY_ENV, temperature=0.0,
-                      max_tokens=int(c.get("max_tokens") or 8192), timeout_s=180.0, max_retries=3, cache=False)
-        wr = LiveClient(LLMConfig(provider=provider, **common), role="writer", transport=browser_transport,
-                        sleep=time.sleep)
-        rd = LiveClient(LLMConfig(provider=provider, **common), role="reader", transport=browser_transport,
-                        sleep=time.sleep)
+    wr, rd = make_clients(c)
     cfg.writer.llm, cfg.reader.llm = wr.cfg, rd.cfg
     sm = SoMem(ROOT, cfg, writer_client=wr, reader_client=rd)
     _patch_logger(sm)
@@ -194,6 +246,8 @@ def handle(cmd_json):
             setup(c)
         elif STATE["sm"] is None:
             post({"type": "error", "message": "Choose the example or connect a provider first."})
+        elif c["type"] == "reconfigure":
+            reconfigure(c)
         elif c["type"] == "tell":
             tell(c)
         elif c["type"] == "ask":
