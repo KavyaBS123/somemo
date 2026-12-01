@@ -1,1 +1,0 @@
-{"text": "{\"thought\":\"Check for any other relevant information about office location or restaurant preferences.\",\"tool\":\"embedding_search\",\"args\":{\"query\":\"office location Orion Labs lunch\",\"path_filter\":\"topics/\",\"top_k\":10}}", "input_tokens": 4026, "output_tokens": 265}

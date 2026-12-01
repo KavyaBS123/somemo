@@ -1,1 +1,0 @@
-{"text": "{\"thought\":\"Search for Maya in all source files to find presenting info.\",\"tool\":\"bm25_search\",\"args\":{\"query\":\"Maya\",\"path_filter\":\"source/\"},\"top_k\":20}", "input_tokens": 2683, "output_tokens": 60}

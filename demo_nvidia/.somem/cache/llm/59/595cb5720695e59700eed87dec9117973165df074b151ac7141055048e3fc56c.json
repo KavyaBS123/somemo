@@ -1,1 +1,0 @@
-{"text": "{\"thought\":\"Search for presenting/all-hands/August in source files.\",\"tool\":\"bm25_search\",\"args\":{\"query\":\"present all-hands August\",\"path_filter\":\"source/\"},\"top_k\":20}", "input_tokens": 2956, "output_tokens": 74}
