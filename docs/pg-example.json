@@ -1,0 +1,44 @@
+{
+ "sessions": [
+  {
+   "date": "2026-03-05",
+   "messages": [
+    {
+     "speaker": "user",
+     "text": "Let's plan the reading group for March 18 at Riverside Library."
+    },
+    {
+     "speaker": "assistant",
+     "text": "Noted: reading group on March 18 at Riverside Library."
+    }
+   ]
+  },
+  {
+   "date": "2026-03-12",
+   "messages": [
+    {
+     "speaker": "user",
+     "text": "We need to move the reading group to the Community Center because the library is under repair."
+    },
+    {
+     "speaker": "assistant",
+     "text": "Got it, the reading group moves to the Community Center."
+    }
+   ]
+  }
+ ],
+ "question": "When and where is the meeting, and why did it move?",
+ "question_date": "2026-03-15",
+ "writer_script": [
+  "{\"thought\": \"Check whether memory already has this event.\", \"tool\": \"bm25_search\", \"args\": {\"query\": \"reading group\", \"path_filter\": \"topics/\"}}",
+  "{\"rationale\": \"New event.\", \"edits\": [{\"op\": \"upsert_paragraph\", \"path\": \"topics/events.md\", \"text\": \"The reading group meets on March 18[^d] at Riverside Library.[^p]\", \"footnotes\": {\"d\": \"Time: 2026-03-18; Sources: D1:1\", \"p\": \"Time: 2026-03-05; Sources: D1:1, D1:2\"}}]}",
+  "{\"thought\": \"Find the existing reading-group paragraph.\", \"tool\": \"bm25_search\", \"args\": {\"query\": \"reading group\", \"path_filter\": \"topics/\"}}",
+  "{\"rationale\": \"Venue changed: revise the existing unit in place and cite both sessions.\", \"edits\": [{\"op\": \"upsert_paragraph\", \"id\": \"0caf5cdf\", \"text\": \"The reading group meets on March 18[^d] at the Community Center; it moved from Riverside Library because the library is under repair.[^v]\", \"footnotes\": {\"d\": \"Time: 2026-03-18; Sources: D1:1, D2:1\", \"v\": \"Time: 2026-03-12; Sources: D1:1, D2:1\"}}]}"
+ ],
+ "reader_script": [
+  "{\"thought\": \"Find the meeting.\", \"tool\": \"bm25_search\", \"args\": {\"query\": \"reading group meeting moved\"}}",
+  "{\"thought\": \"Confirm the date on the timeline.\", \"tool\": \"read_memory_file\", \"args\": {\"path\": \"timeline/2026/03/18.md\"}}",
+  "{\"thought\": \"Verify the reason in Source.\", \"tool\": \"read_memory_file\", \"args\": {\"path\": \"source/D2.md\"}}",
+  "{\"answer\": \"The reading group meets on March 18, 2026 at the Community Center. It moved from Riverside Library because the library is under repair.\", \"evidence\": [\"D1:1\", \"D2:1\"]}"
+ ]
+}
