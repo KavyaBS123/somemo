@@ -7,8 +7,8 @@ const ready = (async () => {
   const py = await loadPyodide();
   py.registerJsModule("pgjs", { post: s => self.postMessage(JSON.parse(s)) });
   const [whl, src] = await Promise.all([
-    fetch("opensomem-0.1.1-py3-none-any.whl").then(r => { if (!r.ok) throw new Error("package " + r.status); return r.arrayBuffer(); }),
-    fetch("pg_engine.py").then(r => { if (!r.ok) throw new Error("engine " + r.status); return r.text(); })
+    fetch("opensomem-0.1.1-py3-none-any.whl", { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error("package " + r.status); return r.arrayBuffer(); }),
+    fetch("pg_engine.py", { cache: "no-cache" }).then(r => { if (!r.ok) throw new Error("engine " + r.status); return r.text(); })
   ]);
   py.FS.writeFile("/tmp/opensomem.whl", new Uint8Array(whl));
   py.runPython(src);
