@@ -275,6 +275,6 @@ try { const p = JSON.parse(localStorage.getItem("pg-prefs") || "null"); if (p) {
 if (G) G.init($("graph")); else { document.querySelector('.tabs button[data-tab="graph"]').remove(); tab = "notes"; }
 showTab(tab); provChanged(); prepare();
 fetch("pg-example.json").then(r => r.json()).then(d => { ex = d; enableSetup(); }).catch(() => {});
-try { worker = new Worker("pg-worker.js"); worker.onmessage = e => onMsg(e.data); worker.onerror = e => { setStatus("Unavailable"); sys("bad", "The playground could not start in this browser."); }; }
+try { worker = new Worker("pg-worker.js?v=b9b0178f"); worker.onmessage = e => onMsg(e.data); worker.onerror = e => { setStatus("Unavailable"); sys("bad", "The playground could not start in this browser."); }; }
 catch (e) { setStatus("Unavailable"); }
 }
