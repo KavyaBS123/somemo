@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Install opensomem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="band top"><div class="wrap">
+<nav aria-label="Main"><a class="logo" href="./"><i></i>opensomem</a><a href="architecture.html">Architecture</a><a class="hide" href="example.html">Example</a><a href="install.html" aria-current="page">Install</a><a class="hide" href="https://pypi.org/project/opensomem/">PyPI</a><a class="btn sm" href="https://github.com/KavyaBS123/somemo">GitHub</a></nav>
+</div></div>
+
+<header class="band phead" style="padding-bottom:28px"><div class="wrap">
+<h1>Install and build your first memory</h1>
+<p class="lede">From <code>pip install</code> to an answer with citations. You need Python 3.11 or newer and an API key for any supported model provider.</p>
+<div class="install"><code id="pipcmd">pip install opensomem</code><button type="button" data-copy="pipcmd">Copy</button></div>
+<p class="pkg">Package: <a href="https://pypi.org/project/opensomem/">pypi.org/project/opensomem</a></p>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap ilay">
+<nav class="toc" aria-label="Steps">
+<a href="#s1">Install the package</a><a href="#s2">Choose a provider</a><a href="#s3">Create a workspace</a><a href="#s4">Write a session file</a><a href="#s5">Ingest sessions</a><a href="#s6">Ask a question</a><a href="#s7">Inspect and maintain</a><a href="#s8">Use it from Python</a>
+</nav>
+<ol class="steps">
+
+<li id="s1"><h3>Install the package</h3>
+<p>Use a virtual environment so it stays separate from other projects. opensomem has no dependencies beyond Python itself.</p>
+<div class="cp"><pre id="c1">python3 -m venv .venv
+source .venv/bin/activate
+pip install opensomem
+opensomem --help</pre><button type="button" data-copy="c1">Copy</button></div>
+<p class="note">To upgrade later: <code>pip install -U opensomem</code></p></li>
+
+<li id="s2"><h3>Choose a provider and set its key</h3>
+<p>The Writer and the Reader can use any of these, even two different ones. Put your key in an environment variable; opensomem reads it from there and never stores it.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Provider</th><th><code>provider</code></th><th>Key variable</th><th><code>base_url</code></th></tr></thead>
+<tbody>
+<tr><td data-l="Provider">Anthropic</td><td data-l="provider"><code>anthropic</code></td><td data-l="Key"><code>ANTHROPIC_API_KEY</code></td><td data-l="base_url">not needed</td></tr>
+<tr><td data-l="Provider">OpenAI</td><td data-l="provider"><code>openai</code></td><td data-l="Key"><code>OPENAI_API_KEY</code></td><td data-l="base_url">not needed</td></tr>
+<tr><td data-l="Provider">Google Gemini</td><td data-l="provider"><code>gemini</code></td><td data-l="Key"><code>GEMINI_API_KEY</code></td><td data-l="base_url">not needed</td></tr>
+<tr><td data-l="Provider">NVIDIA</td><td data-l="provider"><code>openai</code></td><td data-l="Key"><code>NVIDIA_API_KEY</code></td><td data-l="base_url"><code>https://integrate.api.nvidia.com/v1</code></td></tr>
+<tr><td data-l="Provider">Groq</td><td data-l="provider"><code>openai</code></td><td data-l="Key"><code>GROQ_API_KEY</code></td><td data-l="base_url"><code>https://api.groq.com/openai/v1</code></td></tr>
+<tr><td data-l="Provider">OpenRouter</td><td data-l="provider"><code>openai</code></td><td data-l="Key"><code>OPENROUTER_API_KEY</code></td><td data-l="base_url"><code>https://openrouter.ai/api/v1</code></td></tr>
+<tr><td data-l="Provider">Ollama, on your machine</td><td data-l="provider"><code>local</code></td><td data-l="Key">none</td><td data-l="base_url"><code>http://localhost:11434/v1</code></td></tr>
+</tbody></table></div>
+<div class="cp" style="margin-top:12px"><pre id="c2">export NVIDIA_API_KEY="your-key-here"</pre><button type="button" data-copy="c2">Copy</button></div>
+<p class="note">For an OpenAI-compatible endpoint other than OpenAI itself, also name the key variable with <code>api_key_env</code> in the next step.</p></li>
+
+<li id="s3"><h3>Create a workspace</h3>
+<p>A workspace is one folder that holds the whole memory. Write its <code>somem.toml</code> first, then run <code>init</code>; otherwise <code>init</code> writes default settings. Reasoning models can spend thousands of tokens thinking, so give them room with <code>max_tokens</code>.</p>
+<div class="cp"><pre id="c3">mkdir memory
+cat > memory/somem.toml &lt;&lt;'EOF'
+[writer.llm]
+provider = "openai"
+model = "&lt;model id from your provider&gt;"
+base_url = "https://integrate.api.nvidia.com/v1"
+api_key_env = "NVIDIA_API_KEY"
+max_tokens = 16384
+timeout_s = 300
+
+[reader.llm]
+provider = "openai"
+model = "&lt;model id from your provider&gt;"
+base_url = "https://integrate.api.nvidia.com/v1"
+api_key_env = "NVIDIA_API_KEY"
+max_tokens = 16384
+timeout_s = 300
+EOF
+opensomem -w memory init</pre><button type="button" data-copy="c3">Copy</button></div>
+<p class="note">With Anthropic, OpenAI or Gemini you can skip the file and choose models per command: <code>opensomem -w memory --writer-model anthropic/&lt;model&gt; --reader-model openai/&lt;model&gt; ingest s1.json</code></p></li>
+
+<li id="s4"><h3>Write a session file</h3>
+<p>One file per conversation, in JSON with its date. Plain text also works: one <code>Speaker: text</code> line per message, with an optional first line <code>Date: 2026-03-05</code>.</p>
+<div class="cp"><pre id="c4">{"date": "2026-03-05", "messages": [
+  {"speaker": "user", "text": "Let's plan the reading group for March 18 at Riverside Library."},
+  {"speaker": "assistant", "text": "Noted: reading group on March 18 at Riverside Library."}
+]}</pre><button type="button" data-copy="c4">Copy</button></div></li>
+
+<li id="s5"><h3>Ingest sessions</h3>
+<p>Each session is archived to Source, then the Writer updates the notes. Sessions are processed in the order given.</p>
+<div class="cp"><pre id="c5">opensomem -w memory ingest s1.json s2.json</pre><button type="button" data-copy="c5">Copy</button></div>
+<pre class="out" style="margin-top:10px;white-space:pre-wrap">s1.json: session D1 archived as D1:1, D1:2; writer accepted after 1 attempt(s), 2 turn(s)
+s2.json: session D2 archived as D2:1, D2:2; writer accepted after 1 attempt(s), 2 turn(s)</pre>
+<p class="note">Every line says what happened. "accepted" means the notes were updated. "REJECTED by the validator" or "NO PROPOSAL" means the session is saved in Source but the notes stayed as they were. Run one <code>ingest</code> at a time per workspace, and don't ingest the same file twice; it would be archived again as a new session.</p></li>
+
+<li id="s6"><h3>Ask a question</h3>
+<p>The Reader searches the notes, the timeline and Source, then answers with the message IDs it used. <code>--trace</code> shows each search it made; <code>--date</code> sets the date the question is asked on.</p>
+<div class="cp"><pre id="c6">opensomem -w memory ask "When and where is the meeting, and why did it move?" --trace</pre><button type="button" data-copy="c6">Copy</button></div>
+<pre class="out" style="margin-top:10px;white-space:pre-wrap">The reading group meets on March 18, 2026 at the Community Center. It moved from Riverside Library because the library is under repair.
+evidence: D1:1, D2:1</pre></li>
+
+<li id="s7"><h3>Inspect and maintain</h3>
+<p>Everything is Markdown, so you can also open the folder in any editor.</p>
+<div class="cp"><pre id="c7">opensomem -w memory inspect                  # folder tree and counts
+opensomem -w memory inspect topics/events.md # one file
+opensomem -w memory inspect --graph 0caf5cdf # a note's citations and links
+opensomem -w memory validate                 # re-run every check
+opensomem -w memory reorganize --all         # let the Writer tidy all notes
+opensomem -w memory rebuild                  # regenerate timeline and views</pre><button type="button" data-copy="c7">Copy</button></div></li>
+
+<li id="s8"><h3>Use it from Python</h3>
+<p>The same workspace, from your own code. Settings come from the workspace's <code>somem.toml</code>.</p>
+<div class="cp"><pre id="c8">from opensomem.system import SoMem
+
+sm = SoMem("memory")
+report = sm.ingest(
+    [{"speaker": "user", "text": "Let's plan the reading group for March 18."}],
+    date="2026-03-05",
+)
+print(report.write.accepted)
+
+result = sm.ask("When is the reading group?")
+print(result.answer, result.evidence)</pre><button type="button" data-copy="c8">Copy</button></div>
+<div class="next" style="margin-top:22px"><a class="btn dark" href="architecture.html">How it works →</a><a class="btn" href="example.html">See the example</a></div></li>
+</ol>
+</div></section>
+
+<footer class="band" style="padding-top:0"><div class="wrap sep" style="padding-top:32px">
+<p>opensomem is MIT-licensed, by Kavya. The SoMem method is the work of Fu, Qi, Zhang, Deng, Wang, Li, Wu and Zhao, <a href="https://arxiv.org/abs/2611.11929">“Can LLM Agents Organize Their Own Memory?”</a>; official implementation at <a href="https://github.com/Qi202/SoMem">github.com/Qi202/SoMem</a>.</p>
+<p style="margin:0"><a href="https://pypi.org/project/opensomem/">PyPI package</a> · <a href="https://github.com/KavyaBS123/somemo">GitHub</a></p>
+</div></footer>
+
+<script>
+{
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+ const t=document.getElementById(b.dataset.copy).textContent;
+ try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){b.textContent='Select and copy'}
+ setTimeout(()=>b.textContent='Copy',1800);
+}));
+}
+</script>
+</body>
+</html>

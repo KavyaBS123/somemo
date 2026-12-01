@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>opensomem Architecture</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="band top"><div class="wrap">
+<nav aria-label="Main"><a class="logo" href="./"><i></i>opensomem</a><a href="architecture.html" aria-current="page">Architecture</a><a class="hide" href="example.html">Example</a><a href="install.html">Install</a><a class="hide" href="https://pypi.org/project/opensomem/">PyPI</a><a class="btn sm" href="https://github.com/KavyaBS123/somemo">GitHub</a></nav>
+</div></div>
+
+<header class="band phead" style="padding-bottom:28px"><div class="wrap">
+<h1>Architecture</h1>
+<p class="lede">Three parts work together: an LLM Writer that organizes memory, a runtime that checks and installs every change, and a Reader that answers from the result.</p>
+</div></header>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<div class="arch" aria-label="Self-organized memory architecture">
+<div class="pnl legp">
+<h3>The parts</h3>
+<p class="sub">Who does what</p>
+<div class="leg">
+<div class="n u">User<small>the conversation</small></div>
+<div class="n d">Source<small>original evidence</small></div>
+<div class="n w">Writer<small>organizes the memory</small></div>
+<div class="n d">Topic + Core<small>organized documents</small></div>
+<div class="n w">Reader<small>answers from memory</small></div>
+<div class="n full">Runtime<small>validates edits and builds the access views</small></div>
+</div>
+<div class="key">
+<span><i style="background:var(--wr);border-color:var(--wrb)"></i>LLM work</span>
+<span><i style="background:var(--da);border-color:var(--dab)"></i>Stored data</span>
+<span><i style="background:#fff;border-color:#d4d6dc"></i>Plain code, no LLM</span>
+</div>
+</div>
+
+<div class="pnl">
+<h3>Writing a session</h3>
+<p class="sub">From a new conversation to a proposed change</p>
+<div class="two">
+<div><div class="n u">New session</div><div class="dn"></div><div class="n d">Archive original conversation<small>Source, word for word</small></div></div>
+<div><div class="n u ghost">New session</div><div class="dn ghost"></div><div class="n d">Existing memory workspace<small>Topic, Core, views</small></div></div>
+</div>
+<div class="fk"><svg viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><path d="M25 0V12H75V0M50 12V24"/></svg><i style="left:50%"></i></div>
+<div class="n w">Writer LLM</div>
+<div class="dn"></div>
+<div class="n w">Inspect existing Topics and Core</div>
+<div class="dn"></div>
+<div class="n w">Identify new facts and changes</div>
+<div class="fk"><svg viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0V12M25 12H75M25 12V24M75 12V24"/></svg><i style="left:25%"></i><i style="left:75%"></i></div>
+<div class="two">
+<div><div class="n w" style="flex:1">Create, update, merge, move</div></div>
+<div><div class="n w" style="flex:1">Promote to Core</div></div>
+</div>
+<div class="fk"><svg viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><path d="M25 0V12H75V0M50 12V24"/></svg><i style="left:50%"></i></div>
+<div class="n w">Proposed edits</div>
+<div class="dn"></div>
+<div class="n">Staged workspace<small>a copy; live memory untouched</small></div>
+<div class="dn"></div>
+<div class="n">Runtime validation<small>continues in the next panel</small></div>
+</div>
+
+<div class="pnl">
+<h3>Checking and installing</h3>
+<p class="sub">Nothing reaches memory until every check passes</p>
+<div class="n">Runtime validator<small>Source unchanged, citations and links resolve, IDs unique, Core fits</small></div>
+<div class="dn"></div>
+<div class="n q">All checks pass?</div>
+<div class="fk" style="height:36px"><svg viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0V10"/><path class="r" d="M50 10H25V24"/><path class="b" d="M50 10H75V24"/></svg><i style="left:25%;border-top-color:#e2a097"></i><i style="left:75%;border-top-color:#8d9af6"></i><b class="no" style="left:25%;top:14px">NO</b><b class="yes" style="left:75%;top:14px">YES</b></div>
+<div class="two">
+<div class="no-col">
+<div class="n">Reject changes<small>memory stays as it was</small></div><div class="dn"></div>
+<div class="n">Return validation feedback</div><div class="dn"></div>
+<div class="n w">Writer LLM</div><div class="dn"></div>
+<div class="n w">Proposed document edits</div><div class="dn"></div>
+<div class="n">Staging workspace</div><div class="dn"></div>
+<div class="n loop">Back to the validator<small>up to 3 retries; if all fail, memory is unchanged</small></div>
+</div>
+<div class="yes-col">
+<div class="n">Atomic installation<small>swapped in all at once</small></div><div class="dn"></div>
+<div class="n d">Update Topic + Core</div><div class="dn"></div>
+<div class="n">Rebuild derived views</div>
+<div class="vw-3"><div class="fk"><svg viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0V12M16.67 12H83.33M16.67 12V24M50 12V24M83.33 12V24"/></svg><i style="left:16.67%"></i><i style="left:50%"></i><i style="left:83.33%"></i></div>
+<div class="three"><div class="n d">Graph</div><div class="n d">Timeline</div><div class="n d">Recent</div></div></div>
+<div class="vw-1"><div class="dn"></div><div class="n d">Graph · Timeline · Recent</div></div>
+</div>
+</div>
+</div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap sep">
+<h2>Five layers, one folder of Markdown</h2>
+<p class="intro">A workspace built by one model can be read by any other, or by you in a text editor. Only one layer is written by an LLM, and only through validated edits.</p>
+<div class="scroll" style="margin-top:18px"><table class="stack">
+<thead><tr><th>Layer</th><th>Where</th><th>What it holds</th><th>Written by</th></tr></thead>
+<tbody>
+<tr><td data-l="Layer"><b>Source</b></td><td data-l="Where"><code>source/D&lt;n&gt;.md</code></td><td data-l="Holds">Every message word for word, with an ID and a hash. Never edited.</td><td data-l="Written by">Code, once</td></tr>
+<tr><td data-l="Layer"><b>Topic</b></td><td data-l="Where"><code>topics/*.md</code></td><td data-l="Holds">Notes grouped however the Writer decides. Each paragraph has an ID; each claim a dated citation.</td><td data-l="Written by">Writer, validated</td></tr>
+<tr><td data-l="Layer"><b>Core</b></td><td data-l="Where"><code>topics/core.md</code></td><td data-l="Holds">A small, size-capped summary shown with every request: who the user is, standing preferences.</td><td data-l="Written by">Writer, validated</td></tr>
+<tr><td data-l="Layer"><b>Timeline</b></td><td data-l="Where"><code>timeline/</code></td><td data-l="Holds">Every dated claim filed under its year, month and day, pointing back to its note.</td><td data-l="Written by">Code</td></tr>
+<tr><td data-l="Layer"><b>Graph, Recent</b></td><td data-l="Where"><code>views/</code></td><td data-l="Holds">Links and backlinks between notes; the newest notes first.</td><td data-l="Written by">Code</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap sep cols" style="align-items:start">
+<div>
+<h2>What the validator refuses</h2>
+<p class="intro">A proposal is applied to a copy first. If any rule fails, the whole proposal is rejected, the errors go back to the Writer, and memory is untouched.</p>
+<ul class="rules">
+<li>Any change to Source</li>
+<li>A citation to a message that does not exist</li>
+<li>A link to a paragraph that does not exist</li>
+<li>A paragraph with no ID, a duplicate ID, or no citation</li>
+<li>A date that is not a real year, month or day</li>
+<li>A file outside <code>topics/</code></li>
+<li>A Core file over its size limit</li>
+</ul>
+</div>
+<div class="card"><h3>A real rejection</h3><pre>s1.json: session D1 archived as D1:1, D1:2, D1:3
+  attempt 1 rejected:
+    <span class="bad">[paragraph_contract] topics/maya.md:3: paragraph has no evidence footnote</span>
+    <span class="bad">[paragraph_contract] topics/maya.md:5: paragraph has no evidence footnote</span>
+  writer accepted after 2 attempt(s)</pre>
+<p class="note" style="margin-bottom:0">The first draft had uncited claims, so it was sent back; the second passed.</p></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap sep">
+<h2>In the paper, one-shot retrieval missed far more answers</h2>
+<p class="intro">Accuracy of each method minus SoMem, in percentage points, with 95% intervals. Lower means worse than SoMem.</p>
+<div class="chart" id="chart"></div>
+<p class="note">Source: Table 11 of the SoMem paper, a 100-question LoCoMo subset with the same Reader for every method. These are the paper's numbers.</p>
+<div class="next" style="margin-top:28px"><a class="btn dark" href="example.html">See it on a real example →</a><a class="btn" href="install.html">Install</a></div>
+</div></section>
+
+<footer class="band" style="padding-top:0"><div class="wrap sep" style="padding-top:32px">
+<p>opensomem is MIT-licensed, by Kavya. The SoMem method is the work of Fu, Qi, Zhang, Deng, Wang, Li, Wu and Zhao, <a href="https://arxiv.org/abs/2611.11929">“Can LLM Agents Organize Their Own Memory?”</a>; official implementation at <a href="https://github.com/Qi202/SoMem">github.com/Qi202/SoMem</a>.</p>
+<p style="margin:0"><a href="https://pypi.org/project/opensomem/">PyPI package</a> · <a href="https://github.com/KavyaBS123/somemo">GitHub</a></p>
+</div></footer>
+
+<script>
+{
+const res=[['Full Context',-5,-10,0],['BM25 RAG',-30,-40,-20],['Dense RAG',-42,-54,-32]];
+const lo=-60,pct=v=>(v-lo)/(0-lo)*100;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('chart').innerHTML=res.map(([n,v,a,b])=>`<div class="row"><b style="font-weight:500">${esc(n)}</b><div class="track"><div class="bar" style="left:${pct(v)}%;width:${100-pct(v)}%"></div><div class="ci" style="left:${pct(a)}%;width:${pct(b)-pct(a)}%"></div></div><span class="val">${v} pp <span style="color:var(--muted)">[${a}, ${b}]</span></span></div>`).join('')+
+ `<div class="axis"><span></span><span><span>−60</span><span>−40</span><span>−20</span><span>0 = SoMem</span></span><span></span></div>`;
+}
+</script>
+</body>
+</html>
