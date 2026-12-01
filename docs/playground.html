@@ -52,15 +52,19 @@
 <div class="phd"><h2>Memory</h2><span class="pill" id="wsname">workspace/</span></div>
 <div class="stats" id="stats"></div>
 <div class="tabs" role="tablist">
-<button type="button" role="tab" data-tab="notes" aria-selected="true">Notes</button>
+<button type="button" role="tab" data-tab="graph" aria-selected="true">Graph</button>
+<button type="button" role="tab" data-tab="notes" aria-selected="false">Notes</button>
 <button type="button" role="tab" data-tab="source" aria-selected="false">Source</button>
 <button type="button" role="tab" data-tab="timeline" aria-selected="false">Timeline</button>
 <button type="button" role="tab" data-tab="activity" aria-selected="false">Activity</button>
 </div>
-<div class="tabp" id="tabp" role="tabpanel"></div>
+<div class="graph" id="graph" role="tabpanel" aria-label="Memory graph: notes, files, original messages and the citations between them"></div>
+<div class="tabp" id="tabp" role="tabpanel" hidden></div>
 </section>
 </main>
 </div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="pg-graph.js"></script>
 <script src="playground.js"></script>
 </body>
 </html>

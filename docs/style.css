@@ -274,3 +274,58 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .act{font-size:13.5px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 12px;padding:6px 2px;border-top:1px solid var(--line)}
 .act time{color:var(--muted);font-variant-numeric:tabular-nums}
 @media(max-width:899px){.pg{grid-template-columns:minmax(0,1fr);height:auto}.pane.chat{height:78svh;min-height:520px}.pane.mem{min-height:70svh}.fields{grid-template-columns:minmax(0,1fr)}}
+
+/* ---- playground graph ---- */
+.graph{position:relative;flex:1;min-height:0;overflow:hidden;background-image:radial-gradient(#e6e8ee 1px,transparent 1.3px);background-size:20px 20px}
+.gsvg{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+.gsvg:active{cursor:grabbing}
+.gl{fill:none;stroke:#d5d8e0;stroke-width:1.3;transition:stroke .4s,stroke-width .4s}
+.gl.sess{stroke:#bfe5cc;stroke-width:1.4}
+.gl.cite{stroke:#a9b6fb;stroke-width:1.5;stroke-dasharray:5 6;animation:dashflow 1.4s linear infinite}
+.gl.rel{stroke:#2b46f0;stroke-width:2}
+.gl.born{stroke:#2b46f0;stroke-width:3}
+.gl.hot{stroke:#2b46f0;stroke-width:2.6}
+@keyframes dashflow{to{stroke-dashoffset:-22}}
+.gn{cursor:pointer}
+.gn .gi,.ring{transform-box:fill-box;transform-origin:center}
+.gn.pop .gi{animation:gpop .75s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes gpop{0%{transform:scale(0)}100%{transform:scale(1)}}
+.gn text{font:600 12.5px Inter,system-ui,sans-serif;fill:#0b0b0c;pointer-events:none}
+.gn.root .body{fill:#fff;stroke:#0b0b0c;stroke-width:1.5;stroke-dasharray:4 3}
+.gn.root text{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+.gn.file .body{fill:#fff;stroke:#0b0b0c;stroke-width:1.5}
+.gn.file.core .body{fill:#0b0b0c}
+.gn.file.core text{fill:#fff}
+.gn.note .body{fill:#eef1ff;stroke:#2b46f0;stroke-width:1.6}
+.gn.note text{font-weight:500;font-size:12px;fill:#1c2a8f}
+.gn.session .body{fill:#fff;stroke:#2fb46b;stroke-width:2}
+.gn.session text{font-size:12px;fill:#1f7a45}
+.gn.msg .body{fill:#ecf8f0;stroke:#2fb46b;stroke-width:1.4}
+.gn.msg text{font:500 11.5px ui-monospace,Menlo,monospace;fill:#1f7a45}
+.gn:hover .body{stroke-width:2.6}
+.gl.tree{stroke:#e2e4ea;stroke-width:1.2}
+.ring{fill:none;stroke:transparent;stroke-width:3;opacity:0}
+.pulse-upd .ring{stroke:#2b46f0;animation:gring 1.2s ease-out 2}
+.pulse-read .ring{stroke:#e0a100;animation:gring 1s ease-out}
+.pulse-ok .ring{stroke:#2fb46b;animation:gring 1s ease-out}
+.pulse-ev .ring{stroke:#2fb46b;animation:gring 1s ease-out 2}
+.gn.msg.pulse-ev .body{fill:#2fb46b}
+.gn.msg.pulse-ev text{fill:#fff}
+@keyframes gring{0%{opacity:.9;transform:scale(.9)}100%{opacity:0;transform:scale(2.3)}}
+.scan .body{animation:gscan .5s ease-in-out var(--d,0s) 2 alternate}
+@keyframes gscan{to{fill:#c9d1ff}}
+.graph.shake{animation:gshake .5s}
+@keyframes gshake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.gtip{position:absolute;z-index:2;max-width:300px;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45;box-shadow:0 12px 28px -14px rgba(16,18,40,.35);pointer-events:none}
+.gtip.pinned{pointer-events:auto;border-color:var(--ink)}
+.gtip .gk{font-size:12.5px;color:var(--muted);margin-bottom:4px}
+.gtip code{font-size:12px}
+.ghint{position:absolute;left:16px;right:16px;top:62%;text-align:center;color:var(--muted);font-size:14.5px;margin:0;max-width:none;pointer-events:none}
+.glegend{position:absolute;left:12px;bottom:10px;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted);background:rgba(255,255,255,.92);border:1px solid var(--line);padding:6px 10px;border-radius:10px;max-width:calc(100% - 24px)}
+.glegend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.glegend i{display:inline-block;width:11px;height:11px;border-radius:50%}
+.glegend .lc{background:#0b0b0c;border-radius:4px}
+.glegend .ln{background:#eef1ff;border:2px solid #2b46f0}
+.glegend .lm{background:#ecf8f0;border:2px solid #2fb46b}
+.glegend .ll{width:18px;height:0;border-top:2px dashed #a9b6fb;border-radius:0}
+.gfit{position:absolute;right:12px;top:12px;min-height:32px;padding:4px 14px;font-size:13px;background:#fff}

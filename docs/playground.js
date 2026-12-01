@@ -10,7 +10,8 @@ const PROV = {
 };
 const log = $("log"), setup = $("setup"), input = $("input"), sendBtn = $("send"), tabp = $("tabp");
 let worker = null, loaded = false, busy = false, mode = null, askMode = false;
-let ex = null, exStep = 0, snap = null, prevText = new Map(), changed = {}, tab = "notes", hl = new Set(), typingEl = null;
+let ex = null, exStep = 0, snap = null, prevText = new Map(), changed = {}, tab = "graph", hl = new Set(), typingEl = null;
+const G = window.d3 && window.PGGraph ? window.PGGraph : null;
 const checks = { ok: 0, bad: 0 }, activity = [];
 
 /* ---------- chat helpers ---------- */
@@ -60,6 +61,7 @@ function onMsg(m) {
     case "fatal": setStatus("Unavailable"); sys("bad", esc(m.message)); break;
     case "ready":
       busy = false; snap = m.snapshot; prevText = paraMap(snap); changed = {}; checks.ok = checks.bad = 0; render();
+      if (G) { G.reset(); G.update(snap); }
       if (m.mode === "example") {
         mode = "example"; exStep = 0; setStatus("Example", true);
         sys("", "Example loaded: two short conversations about a reading group, then a question. Press <b>Send</b> to add each one and watch the memory on the right.");
@@ -69,11 +71,15 @@ function onMsg(m) {
       }
       prepare(); break;
     case "thinking": typing(m.role === "writer" ? "Writer is organizing memory…" : "Reader is looking through memory…"); break;
-    case "step": sys(m.role === "writer" ? "w" : "r", stepHtml(m)); break;
+    case "step":
+      sys(m.role === "writer" ? "w" : "r", stepHtml(m));
+      if (G && m.kind === "tool") { if (/search/.test(m.tool)) G.pulse("scan"); else if (m.tool === "read_memory_file") G.pulse("read", (m.args || {}).path); }
+      break;
     case "validator":
-      if (m.event === "accept") { checks.ok++; sys("ok", "Checks passed, changes saved to memory"); }
+      if (m.event === "accept") { checks.ok++; sys("ok", "Checks passed, changes saved to memory"); if (G) G.pulse("ok", m.touched); }
       else if (m.event === "reject") { checks.bad++; const e = (m.errors || [])[0] || "a rule failed"; sys("bad", `Rejected by the validator: ${esc(e.replace(/^\[(\w+)\]\s*/, "$1: "))}${m.errors.length > 1 ? ` (+${m.errors.length - 1} more)` : ""}. Sent back to the Writer.`); }
-      else if (m.event === "give_up") sys("bad", "The Writer could not produce a valid change, so memory stays as it was.");
+      if (G && m.event === "reject") G.pulse("bad");
+      if (m.event === "give_up") sys("bad", "The Writer could not produce a valid change, so memory stays as it was.");
       renderStats(); break;
     case "told":
       stopTyping();
@@ -84,6 +90,7 @@ function onMsg(m) {
     case "answered": {
       stopTyping();
       const d = bubble("ans", m.answer || "(no answer found in memory)");
+      if (G) G.pulse("evidence", m.evidence || []);
       if (m.evidence && m.evidence.length) {
         const ev = document.createElement("div"); ev.className = "ev";
         ev.innerHTML = "evidence " + m.evidence.map(x => `<button type="button" class="chip" data-src="${esc(String(x).match(/D\d+:\d+/g) || x)}">${esc(x)}</button>`).join("");
@@ -171,6 +178,7 @@ function update(s) {
   const now = paraMap(s); changed = {};
   now.forEach((t, pid) => { if (!prevText.has(pid)) changed[pid] = "new"; else if (prevText.get(pid) !== t) changed[pid] = "upd"; });
   prevText = now; snap = s; render();
+  if (G) G.update(s, changed);
 }
 const chip = c => `<button type="button" class="chip" data-src="${esc(c.sources.join(","))}" title="${esc(c.time ? "Time: " + c.time : "No time given")}">${esc(c.sources.join(" · ") || "no source")}</button>`;
 function rich(text, cites) {
@@ -189,6 +197,7 @@ function renderStats() {
 }
 function render() {
   renderStats();
+  if (tab === "graph") return;
   if (!snap) { tabp.innerHTML = `<p class="empty">${loaded ? "Choose the example or connect a model. The memory will appear here." : "Loading Python in your browser. The first visit downloads about 10 MB."}</p>`; return; }
   let h = "";
   if (tab === "notes") {
@@ -220,7 +229,9 @@ function render() {
   tabp.innerHTML = h;
 }
 function showTab(t) {
-  tab = t; document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === t))); render();
+  tab = t; document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === t)));
+  $("graph").hidden = t !== "graph"; tabp.hidden = t === "graph"; render();
+  if (t === "graph" && G) G.fit();
 }
 function showSources(list) {
   hl = new Set(String(list).split(",").filter(Boolean)); showTab("source");
@@ -239,7 +250,8 @@ $("form").addEventListener("submit", e => { e.preventDefault(); submit(); });
 input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); } });
 input.addEventListener("input", autosize);
 try { const p = JSON.parse(localStorage.getItem("pg-prefs") || "null"); if (p) { $("prov").value = p.p in PROV ? p.p : "openai"; $("model").value = p.model || ""; $("base").value = p.base || ""; } } catch (e) { /* optional */ }
-provChanged(); render(); prepare();
+if (G) G.init($("graph")); else { document.querySelector('.tabs button[data-tab="graph"]').remove(); tab = "notes"; }
+showTab(tab); provChanged(); prepare();
 fetch("pg-example.json").then(r => r.json()).then(d => { ex = d; enableSetup(); }).catch(() => {});
 try { worker = new Worker("pg-worker.js"); worker.onmessage = e => onMsg(e.data); worker.onerror = e => { setStatus("Unavailable"); sys("bad", "The playground could not start in this browser."); }; }
 catch (e) { setStatus("Unavailable"); }
