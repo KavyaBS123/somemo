@@ -38,11 +38,11 @@ from typing import Any
 if __package__ in (None, ""):  # run as a script: make the repo root importable
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from somem.agent import extract_json  # noqa: E402
-from somem.config import LLMConfig  # noqa: E402
-from somem.markdown import FOOTNOTE_MARK_RE, plain_text, time_precision  # noqa: E402
-from somem.source import SourceStore  # noqa: E402
-from somem.workspace import load_topics  # noqa: E402
+from opensomem.agent import extract_json  # noqa: E402
+from opensomem.config import LLMConfig  # noqa: E402
+from opensomem.markdown import FOOTNOTE_MARK_RE, plain_text, time_precision  # noqa: E402
+from opensomem.source import SourceStore  # noqa: E402
+from opensomem.workspace import load_topics  # noqa: E402
 
 from eval.config import PROMPTS_DIR, EndpointCfg, load_eval_config  # noqa: E402
 from eval.judge import strip_think  # noqa: E402

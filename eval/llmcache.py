@@ -15,8 +15,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-from somem.config import LLMConfig
-from somem.llm import LLMClient, Usage
+from opensomem.config import LLMConfig
+from opensomem.llm import LLMClient, Usage
 
 
 @dataclass

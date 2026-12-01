@@ -2,8 +2,8 @@ import json
 
 import pytest
 
-from somem.config import LLMConfig
-from somem.llm import LLMClient, LLMError, RetryableError, build_request, parse_response
+from opensomem.config import LLMConfig
+from opensomem.llm import LLMClient, LLMError, RetryableError, build_request, parse_response
 
 
 @pytest.fixture(autouse=True)

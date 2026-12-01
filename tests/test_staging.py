@@ -1,8 +1,8 @@
 """Staged edits, atomic install and rollback."""
 import json
 
-from somem.runtime import Runtime
-from somem.workspace import file_hashes, load_topics
+from opensomem.runtime import Runtime
+from opensomem.workspace import file_hashes, load_topics
 
 from conftest import VALID_EVENTS, VALID_PLACES
 

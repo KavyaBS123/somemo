@@ -28,7 +28,7 @@ python -m eval plan --config eval/config.toml     # offline: what will run, ques
 ## Run, stop, resume
 
 ```bash
-source ~/somem_live.sh                            # exports NVIDIA_API_KEY (and the judge's key if different)
+export NVIDIA_API_KEY=...                         # and the judge's key if it uses another provider
 python -m eval run --config eval/config.toml --run-dir eval/runs/pilot
 python -m eval report --run-dir eval/runs/pilot   # rebuild CSVs + report.md offline at any time
 ```

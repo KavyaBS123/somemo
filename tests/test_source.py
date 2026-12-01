@@ -4,9 +4,9 @@ import stat
 
 import pytest
 
-from somem.runtime import Runtime
-from somem.source import SourceIntegrityError, SourceStore, sha256_text
-from somem.workspace import file_hashes
+from opensomem.runtime import Runtime
+from opensomem.source import SourceIntegrityError, SourceStore, sha256_text
+from opensomem.workspace import file_hashes
 
 
 def test_records_archived_verbatim(ws):

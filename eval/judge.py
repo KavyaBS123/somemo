@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
-from somem.agent import extract_json
+from opensomem.agent import extract_json
 
 from .config import PROMPTS_DIR
 

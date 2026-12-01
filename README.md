@@ -1,8 +1,23 @@
-# SoMem — Self-Organized Memory
+# opensomem — an open implementation of SoMem
 
-An implementation of the SoMem architecture from *"Can LLM Agents Organize Their Own Memory?"*
-(arXiv 2611.11929). It was written from the task spec. The authors' code ([Qi202/SoMem](https://github.com/Qi202/SoMem))
-was only skimmed for orientation, and no code was copied from it.
+`opensomem` is an independent, open-source implementation of **SoMem** (Self-Organized Memory), the method from
+*"Can LLM Agents Organize Their Own Memory?"* by Fu, Qi et al. ([arXiv 2611.11929](https://arxiv.org/abs/2611.11929)).
+
+> **Not the official implementation.** This project is not affiliated with the paper's authors. Their official
+> code is [github.com/Qi202/SoMem](https://github.com/Qi202/SoMem). opensomem was written from the paper; the
+> authors' repository was only skimmed for orientation, and no code was copied from it. Credit for the method
+> belongs to the paper's authors.
+
+What this implementation adds: no runtime dependencies (standard library only); any chat provider (Anthropic,
+OpenAI, Gemini, or any OpenAI-compatible endpoint such as NVIDIA, Groq, OpenRouter or a local Ollama server);
+a strict validator for every memory edit; and, in the source repository, a LoCoMo evaluation harness and a
+memory audit tool.
+
+```bash
+pip install opensomem
+```
+
+Website: **https://kavyabs123.github.io/somemo/** (architecture, a step-by-step example, and an install guide)
 
 **The LLM decides the semantic organization** of memory: what to record, how to group it, when to revise or merge,
 and what goes into Core. **Deterministic code (the runtime) enforces the invariants** and derives every access
@@ -34,25 +49,51 @@ examples/run_demo.sh                    # offline demo of the paper's example (n
 
 ```bash
 export ANTHROPIC_API_KEY=...            # or OPENAI_API_KEY / GEMINI_API_KEY; local servers need none
-somem -w memory init
-somem -w memory ingest examples/demo_conversation/s1.json examples/demo_conversation/s2.json \
+opensomem -w memory init
+opensomem -w memory ingest examples/demo_conversation/s1.json examples/demo_conversation/s2.json \
                        examples/demo_conversation/s3.json examples/demo_conversation/s4.json
-somem -w memory ask "What is the status of the Kestrel migration and why was it late?" --trace
-somem -w memory reorganize              # files changed since the last pass;  --all = final pass
-somem -w memory inspect                 # tree + counters
-somem -w memory inspect topics/work.md  # a file
-somem -w memory inspect --graph 4a8b10cd  # a paragraph: evidence, outgoing links, backlinks
-somem -w memory validate                # re-run the validator on the live workspace
+opensomem -w memory ask "What is the status of the Kestrel migration and why was it late?" --trace
+opensomem -w memory reorganize              # files changed since the last pass;  --all = final pass
+opensomem -w memory inspect                 # tree + counters
+opensomem -w memory inspect topics/work.md  # a file
+opensomem -w memory inspect --graph 4a8b10cd  # a paragraph: evidence, outgoing links, backlinks
+opensomem -w memory validate                # re-run the validator on the live workspace
 ```
 
 You can configure the Writer and Reader independently, in `somem.toml` (`[writer.llm]`, `[reader.llm]`) or per command:
 
 ```bash
-somem -w memory --writer-model anthropic/<model> ingest s5.json
-somem -w memory --reader-model openai/<model> ask "..."
-somem -w memory --reader-model gemini/<model> ask "..."
-somem -w memory --reader-model local/llama3.1 ask "..."   # any OpenAI-compatible server; set base_url in somem.toml
+opensomem -w memory --writer-model anthropic/<model> ingest s5.json
+opensomem -w memory --reader-model openai/<model> ask "..."
+opensomem -w memory --reader-model gemini/<model> ask "..."
+opensomem -w memory --reader-model local/<model> ask "..."     # any OpenAI-compatible server; set base_url in somem.toml
 ```
+
+### OpenAI-compatible endpoints (NVIDIA, Groq, OpenRouter, Ollama)
+
+`--writer-model` / `--reader-model` set only the provider and model. The endpoint URL and the key's environment
+variable go in the workspace's `somem.toml`, **written before `init`** (otherwise `init` writes the defaults):
+
+```toml
+[writer.llm]
+provider = "openai"                                   # OpenAI-compatible chat/completions
+model = "<model id from your provider>"
+base_url = "https://integrate.api.nvidia.com/v1"
+api_key_env = "NVIDIA_API_KEY"
+max_tokens = 16384    # reasoning models can spend thousands of tokens thinking before they answer
+timeout_s = 300
+
+[reader.llm]
+provider = "openai"
+model = "<model id from your provider>"
+base_url = "https://integrate.api.nvidia.com/v1"
+api_key_env = "NVIDIA_API_KEY"
+max_tokens = 16384
+timeout_s = 300
+```
+
+Only one process may write a workspace at a time; a second `ingest` on the same workspace exits with an error
+instead of archiving the same sessions twice.
 
 Session files are either JSON (`{"date": "2026-03-05", "messages": [{"speaker": "user", "text": "...", "time"?: "..."}]}`)
 or plain text (`Speaker: text` lines, with an optional first line `Date: 2026-03-05`).
@@ -60,7 +101,7 @@ or plain text (`Speaker: text` lines, with an optional first line `Date: 2026-03
 Python API:
 
 ```python
-from somem.system import SoMem
+from opensomem.system import SoMem
 sm = SoMem("memory")
 report = sm.ingest([{"speaker": "user", "text": "..."}], date="2026-03-05")
 print(sm.ask("When is the meeting?", date="2026-03-15").answer)
@@ -68,7 +109,7 @@ print(sm.ask("When is the meeting?", date="2026-03-15").answer)
 
 ## How it works
 
-### Topic format (`somem/markdown.py`)
+### Topic format (`opensomem/markdown.py`)
 
 ```markdown
 # Events
@@ -92,7 +133,7 @@ plus Source IDs), and links to paragraphs in other files.
 4. The **validator** checks seven rules: `source_unchanged`, `source_refs`, `links`, `paragraph_contract`, `time`, `paths`, `core`.
 5. **Accept:** views are rebuilt in the stage, then `topics/ timeline/ views/` are swapped in with directory renames under an install journal, which `Workspace.recover()` rolls back after a crash.
    **Reject:** the stage is discarded, the validator errors go back to the Writer, and it retries (default 3 retries).
-6. Every N sessions (`reorg.every_n_sessions`, default 5), a **reorganization pass** re-runs the Writer over Topic files changed since the last pass. `somem reorganize --all` runs the final pass. An optional **post-write probe** (`probe.enabled`) asks a question about the new session, has the Reader answer it, judges the answer, and triggers a targeted repair if it fails.
+6. Every N sessions (`reorg.every_n_sessions`, default 5), a **reorganization pass** re-runs the Writer over Topic files changed since the last pass. `opensomem reorganize --all` runs the final pass. An optional **post-write probe** (`probe.enabled`) asks a question about the new session, has the Reader answer it, judges the answer, and triggers a targeted repair if it fails.
 
 ### Derived views (`views.py`)
 

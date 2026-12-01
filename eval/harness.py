@@ -24,10 +24,10 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
-from somem.llm import LLMClient, LLMError
-from somem.search import HashingEmbedder, HTTPEmbedder, set_embedder_factory
-from somem.system import SoMem
-from somem.tools import ReadOnlyTools
+from opensomem.llm import LLMClient, LLMError
+from opensomem.search import HashingEmbedder, HTTPEmbedder, set_embedder_factory
+from opensomem.system import SoMem
+from opensomem.tools import ReadOnlyTools
 
 from . import judge as J
 from .config import SYSTEMS, EvalConfig
@@ -81,7 +81,7 @@ class _NoLLM(LLMClient):
     """Writer stand-in for workspaces that must never call a model."""
 
     def __init__(self):
-        from somem.config import LLMConfig
+        from opensomem.config import LLMConfig
         super().__init__(LLMConfig(provider="scripted", model="none"), script=[])
 
     def complete(self, system, messages):

@@ -96,7 +96,7 @@ class EmbeddingConfig:
 class Config:
     seed: int = 0
     core_path: str = "topics/core.md"
-    prompts_dir: str | None = None       # default: <repo>/prompts or $SOMEM_PROMPTS_DIR
+    prompts_dir: str | None = None       # default: the prompts bundled in the package, or $SOMEM_PROMPTS_DIR
     writer: WriterConfig = field(default_factory=WriterConfig)
     reader: ReaderConfig = field(default_factory=ReaderConfig)
     validation: ValidationConfig = field(default_factory=ValidationConfig)
@@ -143,11 +143,11 @@ def prompts_dir(cfg: Config) -> Path:
     env = os.environ.get("SOMEM_PROMPTS_DIR")
     if env:
         return Path(env)
-    return Path(__file__).resolve().parent.parent / "prompts"
+    return Path(__file__).resolve().parent / "prompts"
 
 
 DEFAULT_TOML = """\
-# SoMem workspace configuration. Every key is optional; see somem/config.py for all defaults.
+# SoMem workspace configuration. Every key is optional; see opensomem/config.py for all defaults.
 seed = 0
 core_path = "topics/core.md"
 
