@@ -3,7 +3,7 @@ import os
 
 import pytest
 
-from somem.validator import validate
+from opensomem.validator import validate
 
 from conftest import VALID_EVENTS, VALID_PLACES
 

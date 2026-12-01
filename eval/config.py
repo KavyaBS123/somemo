@@ -8,7 +8,7 @@ from dataclasses import asdict, dataclass, field, fields, is_dataclass
 from pathlib import Path
 from typing import Any
 
-from somem.config import Config, EmbeddingConfig, LLMConfig
+from opensomem.config import Config, EmbeddingConfig, LLMConfig
 
 from .transport import DEFAULT_DAILY_PATTERNS, DEFAULT_FATAL_PATTERNS, DEFAULT_TRANSIENT_PATTERNS
 
@@ -152,7 +152,7 @@ class EvalConfig:
         d.pop("report")
         d["prompts"] = {name: hashlib.sha256((PROMPTS_DIR / name).read_bytes()).hexdigest()
                         for name in HARNESS_PROMPTS}
-        somem_prompts = Path(__file__).resolve().parent.parent / "prompts"
+        somem_prompts = Path(__file__).resolve().parent.parent / "opensomem" / "prompts"
         d["somem_prompts"] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                               for p in sorted(somem_prompts.glob("*.md"))}
         return hashlib.sha256(json.dumps(d, sort_keys=True).encode()).hexdigest()[:16]

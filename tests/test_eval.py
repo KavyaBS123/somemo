@@ -15,9 +15,9 @@ from eval.locomo import load_locomo, parse_locomo_datetime, select_questions
 from eval.report import write_outputs
 from eval.stats import bootstrap_mean, paired_bootstrap_diff
 from eval.transport import HTTPTransport, QuotaExhausted, classify_http_error
-from somem.config import LLMConfig
-from somem.llm import LLMError, RetryableError
-from somem.search import HashingEmbedder
+from opensomem.config import LLMConfig
+from opensomem.llm import LLMError, RetryableError
+from opensomem.search import HashingEmbedder
 
 PATTERNS = load_eval_config().quota.fatal_patterns
 

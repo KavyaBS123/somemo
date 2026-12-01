@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from somem.cli import build_parser, main
-from somem.config import load_config
+from opensomem.cli import build_parser, main
+from opensomem.config import load_config
 
 EX = Path(__file__).resolve().parent.parent / "examples" / "reading_group"
 
@@ -51,7 +51,7 @@ def test_inspect_rejects_escape(demo_ws):
 def test_reorganize_nothing_changed(demo_ws, capsys):
     main(["-w", str(demo_ws), "init"])
     # Empty workspace snapshot == current: no LLM call needed.
-    from somem.workspace import Workspace, file_hashes
+    from opensomem.workspace import Workspace, file_hashes
     ws = Workspace(demo_ws)
     st = ws.load_state(); st["reorg_snapshot"] = file_hashes(ws.root, "topics"); ws.save_state(st)
     assert main(["-w", str(demo_ws), "reorganize"]) == 0
@@ -61,7 +61,7 @@ def test_reorganize_nothing_changed(demo_ws, capsys):
 def test_model_overrides(demo_ws):
     args = build_parser().parse_args(["-w", str(demo_ws), "--writer-model", "openai/gpt-4o",
                                       "--reader-model", "local/llama3.1", "ask", "q"])
-    from somem.cli import _config
+    from opensomem.cli import _config
     cfg = _config(args)
     assert (cfg.writer.llm.provider, cfg.writer.llm.model) == ("openai", "gpt-4o")
     assert (cfg.reader.llm.provider, cfg.reader.llm.model) == ("local", "llama3.1")
@@ -78,7 +78,7 @@ def test_validate_detects_tampering(demo_ws, capsys):
 
 
 def test_plain_text_session_format(tmp_path):
-    from somem.system import load_session_file
+    from opensomem.system import load_session_file
     p = tmp_path / "s.txt"
     p.write_text("Date: 2026-03-05\nuser: Plan the reading group.\nassistant: Sure.\n  continued line\n")
     msgs, date = load_session_file(p)
@@ -93,14 +93,14 @@ def test_second_writer_is_refused_while_workspace_is_locked(demo_ws, capsys):
     import subprocess
     import sys
 
-    from somem.workspace import Workspace
+    from opensomem.workspace import Workspace
     w = ["-w", str(demo_ws)]
     assert main(w + ["init"]) == 0
     ws = Workspace(demo_ws)
     with ws.writing():                       # this process is "the first ingest"
         with ws.writing():                   # re-entrant within one process
             pass
-        proc = subprocess.run([sys.executable, "-m", "somem.cli", *w, "ingest", str(EX / "session1.json")],
+        proc = subprocess.run([sys.executable, "-m", "opensomem.cli", *w, "ingest", str(EX / "session1.json")],
                               capture_output=True, text=True)
     assert proc.returncode == 3
     assert "being written by another process (pid" in proc.stderr
@@ -111,8 +111,8 @@ def test_second_writer_is_refused_while_workspace_is_locked(demo_ws, capsys):
 
 
 def test_write_status_says_why_topic_was_not_updated():
-    from somem.cli import write_status
-    from somem.writer import WriteOutcome
+    from opensomem.cli import write_status
+    from opensomem.writer import WriteOutcome
     assert write_status(WriteOutcome(True, attempts=2, turns=6)).startswith("writer accepted after 2 attempt(s)")
     assert "NO PROPOSAL (turn limit reached) after 13 turn(s)" in write_status(
         WriteOutcome(False, attempts=0, turns=13, stopped="turn_limit"))

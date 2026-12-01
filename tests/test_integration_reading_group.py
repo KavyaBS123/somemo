@@ -16,11 +16,11 @@ import re
 
 import pytest
 
-from somem.config import Config, LLMConfig
-from somem.llm import LLMClient
-from somem.markdown import plain_text
-from somem.system import SoMem
-from somem.workspace import file_hashes
+from opensomem.config import Config, LLMConfig
+from opensomem.llm import LLMClient
+from opensomem.markdown import plain_text
+from opensomem.system import SoMem
+from opensomem.workspace import file_hashes
 
 SESSION_1 = ([{"speaker": "user", "text": "Let's plan the reading group for March 18 at Riverside Library."}], "2026-03-05")
 SESSION_2 = ([{"speaker": "user", "text": "We need to move the reading group to the Community Center because the "

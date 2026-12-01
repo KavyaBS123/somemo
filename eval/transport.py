@@ -26,7 +26,7 @@ import urllib.error
 import urllib.request
 from typing import Any, Callable
 
-from somem.llm import LLMError, RetryableError
+from opensomem.llm import LLMError, RetryableError
 
 DEFAULT_DAILY_PATTERNS = [r"daily", r"per[ _-]?day", r"/day\b", r"\bRPD\b"]
 DEFAULT_TRANSIENT_PATTERNS = [r"per[ _-]?minute", r"per[ _-]?second", r"/min\b", r"\bRPM\b", r"\bTPM\b"]

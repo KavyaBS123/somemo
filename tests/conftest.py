@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from somem.config import Config
-from somem.runtime import Runtime
-from somem.workspace import Workspace
+from opensomem.config import Config
+from opensomem.runtime import Runtime
+from opensomem.workspace import Workspace
 
 S1 = [{"speaker": "user", "text": "Let's plan the reading group for Mar 18 at Riverside Library."}]
 S2 = [{"speaker": "user", "text": "Move the reading group to the Community Center, the library is under repair."}]

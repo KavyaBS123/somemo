@@ -22,10 +22,10 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-from somem.markdown import FOOTNOTE_MARK_RE, plain_text
-from somem.search import tokenize
-from somem.source import SourceStore
-from somem.workspace import load_topics
+from opensomem.markdown import FOOTNOTE_MARK_RE, plain_text
+from opensomem.search import tokenize
+from opensomem.source import SourceStore
+from opensomem.workspace import load_topics
 
 _RULE = re.compile(r"^\[(\w+)\]")
 

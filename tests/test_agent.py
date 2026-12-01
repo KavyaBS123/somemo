@@ -1,6 +1,6 @@
-from somem.agent import Tool, extract_json, run_agent
-from somem.config import LLMConfig
-from somem.llm import LLMClient
+from opensomem.agent import Tool, extract_json, run_agent
+from opensomem.config import LLMConfig
+from opensomem.llm import LLMClient
 
 
 def test_extract_json_variants():

@@ -1,9 +1,9 @@
 import json
 
-from somem.config import LLMConfig
-from somem.llm import LLMClient
-from somem.system import SoMem
-from somem.workspace import file_hashes
+from opensomem.config import LLMConfig
+from opensomem.llm import LLMClient
+from opensomem.system import SoMem
+from opensomem.workspace import file_hashes
 
 from conftest import S1, S2
 

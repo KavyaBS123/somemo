@@ -7,9 +7,9 @@ import pytest
 from eval import audit_memory as A
 from eval.llmcache import EvalLLMClient
 from eval.transport import QuotaExhausted
-from somem.config import LLMConfig
-from somem.llm import LLMClient
-from somem.system import SoMem
+from opensomem.config import LLMConfig
+from opensomem.llm import LLMClient
+from opensomem.system import SoMem
 
 S1 = ([{"speaker": "Ann", "text": "I adopted a dog named Biscuit yesterday."},
        {"speaker": "Bob", "text": "I play the cello."}], "2023-05-08")

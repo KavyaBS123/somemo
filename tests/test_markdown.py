@@ -1,4 +1,4 @@
-from somem.markdown import normalize, parse_evidence, parse_topic, statements, time_precision
+from opensomem.markdown import normalize, parse_evidence, parse_topic, statements, time_precision
 
 from conftest import VALID_EVENTS
 

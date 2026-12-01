@@ -2,13 +2,13 @@ import json
 
 import pytest
 
-from somem.config import LLMConfig
-from somem.llm import LLMClient
-from somem.runtime import Runtime
-from somem.search import date_overlaps
-from somem.system import SoMem
-from somem.tools import ReadOnlyTools
-from somem.workspace import file_hashes
+from opensomem.config import LLMConfig
+from opensomem.llm import LLMClient
+from opensomem.runtime import Runtime
+from opensomem.search import date_overlaps
+from opensomem.system import SoMem
+from opensomem.tools import ReadOnlyTools
+from opensomem.workspace import file_hashes
 
 from conftest import VALID_EVENTS, VALID_PLACES
 

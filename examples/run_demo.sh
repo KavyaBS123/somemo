@@ -8,11 +8,11 @@ cd "$(dirname "$0")/.."
 WS="${1:-$(mktemp -d)/memory}"
 mkdir -p "$WS"
 cp examples/reading_group/somem.toml examples/reading_group/*_replay.json "$WS"/
-somem -w "$WS" ingest examples/reading_group/session1.json examples/reading_group/session2.json
-echo; echo "--- workspace";               somem -w "$WS" inspect
-echo; echo "--- topics/events.md";        somem -w "$WS" inspect topics/events.md
-echo; echo "--- timeline/2026/03/18.md";  somem -w "$WS" inspect timeline/2026/03/18.md
-echo; echo "--- paragraph ^0caf5cdf";     somem -w "$WS" inspect --graph 0caf5cdf
-echo; echo "--- validate";                somem -w "$WS" validate
-echo; echo "--- ask";  somem -w "$WS" ask "When and where is the meeting, and why did it move?" --date 2026-03-15 --trace
+opensomem -w "$WS" ingest examples/reading_group/session1.json examples/reading_group/session2.json
+echo; echo "--- workspace";               opensomem -w "$WS" inspect
+echo; echo "--- topics/events.md";        opensomem -w "$WS" inspect topics/events.md
+echo; echo "--- timeline/2026/03/18.md";  opensomem -w "$WS" inspect timeline/2026/03/18.md
+echo; echo "--- paragraph ^0caf5cdf";     opensomem -w "$WS" inspect --graph 0caf5cdf
+echo; echo "--- validate";                opensomem -w "$WS" validate
+echo; echo "--- ask";  opensomem -w "$WS" ask "When and where is the meeting, and why did it move?" --date 2026-03-15 --trace
 echo; echo "workspace: $WS   (logs in $WS/.somem/logs/)"

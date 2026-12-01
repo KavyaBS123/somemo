@@ -1,11 +1,11 @@
 """Command-line interface.
 
-    somem [-w WORKSPACE] init
-    somem [-w WORKSPACE] ingest SESSION_FILE [SESSION_FILE ...]
-    somem [-w WORKSPACE] ask "QUESTION" [--date YYYY-MM-DD] [--interface tools|memory_search|shell] [--trace]
-    somem [-w WORKSPACE] reorganize [--all]
-    somem [-w WORKSPACE] inspect [PATH] [--graph ID]
-    somem [-w WORKSPACE] validate | rebuild
+    opensomem [-w WORKSPACE] init
+    opensomem [-w WORKSPACE] ingest SESSION_FILE [SESSION_FILE ...]
+    opensomem [-w WORKSPACE] ask "QUESTION" [--date YYYY-MM-DD] [--interface tools|memory_search|shell] [--trace]
+    opensomem [-w WORKSPACE] reorganize [--all]
+    opensomem [-w WORKSPACE] inspect [PATH] [--graph ID]
+    opensomem [-w WORKSPACE] validate | rebuild
 
 Model selection: ``--writer-model provider/model`` and ``--reader-model provider/model``
 (e.g. ``openai/gpt-4o``, ``gemini/gemini-2.5-pro``, ``local/llama3.1``), or ``somem.toml``.
@@ -47,7 +47,7 @@ def _somem(args):
 def _ws(args) -> Workspace:
     ws = Workspace(args.workspace, _config(args))
     if not ws.exists():
-        sys.exit(f"error: {args.workspace} is not a SoMem workspace (run `somem init` or `somem ingest` first)")
+        sys.exit(f"error: {args.workspace} is not a SoMem workspace (run `opensomem init` or `opensomem ingest` first)")
     return ws
 
 
@@ -183,7 +183,7 @@ def cmd_rebuild(args) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="somem", description="SoMem: self-organized Markdown memory for LLM agents")
+    p = argparse.ArgumentParser(prog="opensomem", description="opensomem: an open implementation of SoMem, self-organized Markdown memory for LLM agents")
     p.add_argument("-w", "--workspace", default=os.environ.get("SOMEM_WORKSPACE", "memory"),
                    help="workspace directory (default: $SOMEM_WORKSPACE or ./memory)")
     p.add_argument("--writer-model", help="provider/model for the Writer, e.g. anthropic/claude-sonnet-5-5")

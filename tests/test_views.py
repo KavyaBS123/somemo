@@ -6,9 +6,9 @@ import os
 import shutil
 from pathlib import Path
 
-from somem.runtime import Runtime
-from somem.views import build_timeline, recent_k, collect_units
-from somem.workspace import load_topics
+from opensomem.runtime import Runtime
+from opensomem.views import build_timeline, recent_k, collect_units
+from opensomem.workspace import load_topics
 
 from conftest import VALID_EVENTS, VALID_PLACES
 
