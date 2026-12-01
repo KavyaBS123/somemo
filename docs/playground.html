@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Chat on the left, and watch opensomem build its memory on the right: notes, citations, source and timeline, live in your browser.">
+<title>opensomem Playground</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230b0b0c%27/%3E%3Crect x=%2711%27 y=%2711%27 width=%2710%27 height=%2710%27 rx=%272.5%27 fill=%27none%27 stroke=%27white%27 stroke-width=%272.6%27/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="band top" style="padding-bottom:0"><div class="wrap" style="max-width:1440px">
+<nav aria-label="Main"><a class="logo" href="./"><i></i>opensomem</a><a href="architecture.html">Architecture</a><a class="hide" href="example.html">Example</a><a href="playground.html" aria-current="page">Playground</a><a href="install.html">Install</a><a class="btn sm" href="https://github.com/KavyaBS123/somemo">GitHub</a></nav>
+</div></div>
+
+<div class="pgwrap">
+<main class="pg">
+<section class="pane chat" aria-label="Chat">
+<div class="phd"><h1>Playground</h1><span class="pill" id="status">Starting…</span></div>
+<div class="chatlog" id="log" aria-live="polite">
+<div class="setup" id="setup">
+<h3>Watch memory build itself</h3>
+<p>Every message you send is saved word for word, then the Writer turns it into organized notes, and the validator checks each change. The memory appears on the right as it forms.</p>
+<button type="button" class="btn dark" id="playEx" disabled>Play the example (no key needed)</button>
+<div class="or">or use your own model</div>
+<div class="fields">
+<label>Provider<select id="prov">
+<option value="openai">OpenAI</option>
+<option value="anthropic">Anthropic</option>
+<option value="gemini">Google Gemini</option>
+<option value="groq">Groq</option>
+<option value="openrouter">OpenRouter</option>
+<option value="custom">Other OpenAI-compatible</option>
+</select></label>
+<label>Model id<input id="model" placeholder="model id from your provider" autocomplete="off" spellcheck="false"></label>
+<label class="full" id="baseRow" hidden>Base URL<input id="base" placeholder="https://…/v1" autocomplete="off" spellcheck="false"></label>
+<label class="full">API key<input id="key" type="password" placeholder="your key" autocomplete="off" spellcheck="false"></label>
+</div>
+<button type="button" class="btn" id="connect" disabled>Connect</button>
+<p class="fine">Your key stays in this tab, is sent only to the provider you pick, and is never saved. Some providers, such as NVIDIA, don't accept calls from web pages; use the command line for those.</p>
+</div>
+</div>
+<form class="composer" id="form">
+<div class="seg" role="group" aria-label="Mode"><button type="button" id="mTell" aria-pressed="true">Remember</button><button type="button" id="mAsk" aria-pressed="false">Ask</button></div>
+<div class="inrow"><textarea id="input" rows="1" placeholder="Start with the example above" disabled></textarea><button class="btn dark" id="send" disabled>Send</button></div>
+</form>
+</section>
+
+<section class="pane mem" aria-label="Memory">
+<div class="phd"><h2>Memory</h2><span class="pill" id="wsname">workspace/</span></div>
+<div class="stats" id="stats"></div>
+<div class="tabs" role="tablist">
+<button type="button" role="tab" data-tab="notes" aria-selected="true">Notes</button>
+<button type="button" role="tab" data-tab="source" aria-selected="false">Source</button>
+<button type="button" role="tab" data-tab="timeline" aria-selected="false">Timeline</button>
+<button type="button" role="tab" data-tab="activity" aria-selected="false">Activity</button>
+</div>
+<div class="tabp" id="tabp" role="tabpanel"></div>
+</section>
+</main>
+</div>
+<script src="playground.js"></script>
+</body>
+</html>
