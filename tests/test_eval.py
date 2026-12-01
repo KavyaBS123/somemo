@@ -168,6 +168,12 @@ def test_loader_filters_categories_and_normalizes(tmp_path):
     (429, "You exceeded your current quota", {}, QuotaExhausted),
     (429, "Too many requests", {"Retry-After": "86400"}, QuotaExhausted),
     (429, "Too many requests", {"Retry-After": "5"}, RetryableError),
+    # Gemini free tier: same RESOURCE_EXHAUSTED wording for per-minute and per-day limits; the quota ID differs.
+    (429, '{"error": {"status": "RESOURCE_EXHAUSTED", "message": "You exceeded your current quota", "details": '
+          '[{"violations": [{"quotaId": "GenerateRequestsPerMinutePerProjectPerModel-FreeTier"}]}]}}', {}, RetryableError),
+    (429, '{"error": {"status": "RESOURCE_EXHAUSTED", "message": "You exceeded your current quota", "details": '
+          '[{"violations": [{"quotaId": "GenerateRequestsPerDayPerProjectPerModel-FreeTier"}]}]}}', {}, QuotaExhausted),
+    (429, '{"error": {"status": "RESOURCE_EXHAUSTED"}}', {}, QuotaExhausted),
     (402, "payment required", {}, QuotaExhausted),
     (503, "overloaded", {}, RetryableError),
     (400, "bad request", {}, LLMError),

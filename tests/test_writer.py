@@ -98,12 +98,16 @@ def test_probe_triggers_repair(tmp_path):
     assert "Riverside" in (sm.ws.root / "topics/events.md").read_text()
 
 
-def test_copied_anchor_in_text_is_not_duplicated(tmp_path):
+import pytest  # noqa: E402
+
+
+@pytest.mark.parametrize("sep", [" ", ""])
+def test_copied_anchor_in_text_is_not_duplicated(tmp_path, sep):
     """Live models sometimes echo the paragraph's `^id` into `text`; the runtime must not double it."""
     sm = make(tmp_path, writer=[GOOD])
     sm.ingest(S1, "2026-03-05")
     pid = sm.ws.topics()["topics/events.md"].paragraphs()[0].pid
-    revised = f"Reading group moved to the Community Center.[^a] ^{pid}"
+    revised = f"Reading group moved to the Community Center.[^a]{sep}^{pid}"
     sm.writer.client = scripted([proposal(para("topics/events.md", revised,
                                                {"a": "Time: 2026-03-18; Sources: D1:1, D2:1"}, id=pid))])
     assert sm.ingest(S2, "2026-03-12").write.accepted
@@ -111,3 +115,15 @@ def test_copied_anchor_in_text_is_not_duplicated(tmp_path):
     assert raw.count(f"^{pid}") == 1, raw
     paras = sm.ws.topics()["topics/events.md"].paragraphs()
     assert [b.pid for b in paras] == [pid] and not paras[0].text.endswith(pid)
+
+
+def test_core_is_fenced_in_writer_and_reader_context(tmp_path):
+    """Unfenced, a live Writer copied the "## Memory files" / "## Recent memory units" context into Core."""
+    sm = make(tmp_path, writer=[GOOD])
+    sm.ingest(S1, "2026-03-05")
+    for ctx in (sm.writer._context(), sm.reader().initial_context("q?", None)):
+        core_block = ctx.split('<file path="topics/core.md">\n', 1)[1].split("\n</file>", 1)
+        assert len(core_block) == 2, ctx
+        inside, after = core_block
+        assert inside.startswith("# Core") and "Memory files" not in inside and "Recent memory" not in inside
+        assert "## Memory files (listing" in after and "## Recent memory units" in after

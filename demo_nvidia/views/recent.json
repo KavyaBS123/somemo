@@ -1,5 +1,19 @@
 [
  {
+  "id": "7e73c03b",
+  "path": "topics/core.md",
+  "line": 25,
+  "headings": [
+   "Core",
+   "Footnotes"
+  ],
+  "text": "User requested lunch spot recommendation for team of 6 near office; user follows vegetarian diet.[^e7]",
+  "sources": [
+   "D3:2"
+  ],
+  "session": 3
+ },
+ {
   "id": "73edf740",
   "path": "topics/core.md",
   "line": 17,
@@ -7,10 +21,11 @@
    "Core",
    "Work Projects"
   ],
-  "text": "Manager Priya asked user to own the Kestrel pipeline migration with deadline end of June.[^e4]\nMoving the nightly batch jobs from Airflow to Dagster.[^e5]",
+  "text": "Manager Priya asked user to own the Kestrel pipeline migration with deadline end of June; deadline slipped to July 15 because Dagster license approval is stuck. Kestrel shipped on 2026-07-15; Priya wants user to present at the August 3 all-hands.[^e4][^e5][^e6]^73edf740",
   "sources": [
    "D2:1",
-   "D2:3"
+   "D3:1",
+   "D4:1"
   ],
   "session": 2
  },
@@ -31,7 +46,7 @@
  {
   "id": "349d5eb7",
   "path": "topics/core.md",
-  "line": 22,
+  "line": 21,
   "headings": [
    "Core",
    "Recent memory units"

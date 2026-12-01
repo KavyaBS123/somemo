@@ -4,10 +4,18 @@
   ``LLMClient`` gives up immediately instead of backing off, and the harness stops with progress saved.
 * Other 429s, 408 and 5xx raise ``RetryableError`` (``LLMClient`` retries them with backoff).
 
-How a provider words a daily-quota 429 is not standardized and was not observed against the NVIDIA
-endpoint while writing this, so detection is a heuristic: HTTP 402, a ``Retry-After`` longer than
-``max_retry_after_s``, or a 429 body/header matching one of ``fatal_patterns`` (configurable). The full
-error body is included in the exception so the first real quota error can be used to tune the patterns.
+How a provider words a daily-quota 429 is not standardized, so detection is a heuristic (all patterns are
+configurable), checked in this order on a 429's body and headers:
+
+1. ``daily_patterns`` ("daily", "per day", Gemini's ``...PerDay...`` quota IDs) or a ``Retry-After`` longer than
+   ``max_retry_after_s``  -> stop.
+2. ``transient_patterns`` (per-minute/per-second limits, Gemini's ``...PerMinute...``)  -> retry. Needed because
+   Gemini's free tier answers a per-minute limit with RESOURCE_EXHAUSTED / "You exceeded your current quota".
+3. ``fatal_patterns`` (account-level wording: insufficient_quota, credits, billing, RESOURCE_EXHAUSTED)  -> stop.
+4. anything else  -> retry.
+
+HTTP 402 always stops. The full error body is included in the exception so real quota errors can be used to
+tune the patterns.
 """
 from __future__ import annotations
 
@@ -20,8 +28,10 @@ from typing import Any, Callable
 
 from somem.llm import LLMError, RetryableError
 
-DEFAULT_FATAL_PATTERNS = [r"daily", r"per[ _-]?day", r"/day\b", r"insufficient_quota", r"exceeded your current quota",
-                          r"RESOURCE_EXHAUSTED", r"out of credits", r"credit balance", r"billing"]
+DEFAULT_DAILY_PATTERNS = [r"daily", r"per[ _-]?day", r"/day\b", r"\bRPD\b"]
+DEFAULT_TRANSIENT_PATTERNS = [r"per[ _-]?minute", r"per[ _-]?second", r"/min\b", r"\bRPM\b", r"\bTPM\b"]
+DEFAULT_FATAL_PATTERNS = [r"insufficient_quota", r"exceeded your current quota", r"RESOURCE_EXHAUSTED",
+                          r"out of credits", r"credit balance", r"billing"]
 
 
 class QuotaExhausted(LLMError):
@@ -39,15 +49,23 @@ def _retry_after(headers: dict[str, str]) -> float | None:
 
 
 def classify_http_error(code: int, body: str, headers: dict[str, str], *, fatal_patterns: list[str],
-                        max_retry_after_s: float) -> LLMError:
+                        max_retry_after_s: float, daily_patterns: list[str] | None = None,
+                        transient_patterns: list[str] | None = None) -> LLMError:
     detail = f"HTTP {code}: {body[:800]}"
     if code == 402:
         return QuotaExhausted(detail)
     if code == 429:
         ra = _retry_after(headers)
         blob = body + " " + " ".join(f"{k}: {v}" for k, v in headers.items())
-        if (ra is not None and ra > max_retry_after_s) or any(re.search(p, blob, re.I) for p in fatal_patterns):
-            return QuotaExhausted(detail + (f" (Retry-After: {ra:g}s)" if ra is not None else ""))
+        hit = lambda pats: any(re.search(p, blob, re.I) for p in pats)
+        ra_note = f" (Retry-After: {ra:g}s)" if ra is not None else ""
+        if (ra is not None and ra > max_retry_after_s) or hit(DEFAULT_DAILY_PATTERNS if daily_patterns is None
+                                                               else daily_patterns):
+            return QuotaExhausted(detail + ra_note)
+        if hit(DEFAULT_TRANSIENT_PATTERNS if transient_patterns is None else transient_patterns):
+            return RetryableError(detail)
+        if hit(fatal_patterns):
+            return QuotaExhausted(detail + ra_note)
         return RetryableError(detail)
     if code == 408 or code >= 500:
         return RetryableError(detail)
@@ -58,8 +76,11 @@ class HTTPTransport:
     """``(url, headers, body, timeout) -> json``; counts requests actually sent."""
 
     def __init__(self, *, fatal_patterns: list[str] | None = None, max_retry_after_s: float = 600.0,
+                 daily_patterns: list[str] | None = None, transient_patterns: list[str] | None = None,
                  opener: Callable[..., Any] = urllib.request.urlopen):
         self.fatal_patterns = list(DEFAULT_FATAL_PATTERNS if fatal_patterns is None else fatal_patterns)
+        self.daily_patterns = list(DEFAULT_DAILY_PATTERNS if daily_patterns is None else daily_patterns)
+        self.transient_patterns = list(DEFAULT_TRANSIENT_PATTERNS if transient_patterns is None else transient_patterns)
         self.max_retry_after_s = max_retry_after_s
         self.opener = opener
         self.requests = 0
@@ -75,7 +96,8 @@ class HTTPTransport:
             text = exc.read().decode(errors="replace") if exc.fp else ""
             hdrs = dict(exc.headers.items()) if exc.headers else {}
             raise classify_http_error(exc.code, text, hdrs, fatal_patterns=self.fatal_patterns,
-                                      max_retry_after_s=self.max_retry_after_s) from exc
+                                      max_retry_after_s=self.max_retry_after_s, daily_patterns=self.daily_patterns,
+                                      transient_patterns=self.transient_patterns) from exc
         except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
             raise RetryableError(str(exc)) from exc
         except json.JSONDecodeError as exc:

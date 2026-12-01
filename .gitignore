@@ -10,3 +10,8 @@ eval/data/
 eval/cache/
 eval/runs/
 eval/config.toml
+
+# packaging staging area
+.pkgbuild/
+dist/
+build/

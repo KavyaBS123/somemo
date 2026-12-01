@@ -1,0 +1,1 @@
+{"text": "{\"thought\":\"Search for lunch spot recommendation near office vegetarian team of 6.\",\"tool\":\"bm25_search\",\"args\":{\"query\":\"lunch spot recommendation team of 6 near office vegetarian\",\"path_filter\":\"topics/\",\"top_k\":10}}", "input_tokens": 1508, "output_tokens": 172}

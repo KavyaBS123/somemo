@@ -1,5 +1,5 @@
-# LoCoMo evaluation config. Copy to eval/config.toml and fill in [judge].model.
-# Every key is optional except the judge model; defaults live in eval/config.py.
+# LoCoMo evaluation config. Copy to eval/config.toml and fill in the [writer], [reader] and [judge] models.
+# Every other key is optional; defaults live in eval/config.py.
 
 [run]
 data = "eval/data/locomo10.json"      # snap-research/locomo data/locomo10.json
@@ -17,20 +17,19 @@ base_url = "https://integrate.api.nvidia.com/v1"
 api_key_env = "NVIDIA_API_KEY"
 
 [writer]
-model = "nvidia/nemotron-3.5-lightning-30b-a3b"
+model = "REPLACE_ME"                  # model id from your provider
 temperature = 0.0
 max_tokens = 4096
 
 [reader]                              # used by every system
-model = "nvidia/nemotron-3.5-lightning-30b-a3b"
+model = "REPLACE_ME"
 temperature = 0.0
 max_tokens = 4096
 
-[judge]                               # ONE fixed model for every system. The paper used GPT-4o-mini, temperature 0:
+[judge]                               # ONE fixed model for every system; it may use another provider:
 # provider = "openai"
-# base_url = "https://api.openai.com/v1"
-# api_key_env = "OPENAI_API_KEY"
-# model = "gpt-4o-mini"
+# base_url = "https://..."
+# api_key_env = "..."
 model = "REPLACE_ME"
 temperature = 0.0
 max_tokens = 1024

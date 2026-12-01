@@ -415,7 +415,8 @@ def make_judge_client(args) -> EvalLLMClient:
         llm = cfg.llm("judge")
         cache_dir = args.cache_dir or str(Path(cfg.run.cache_dir) / "llm")
         quota = cfg.quota
-        transport = HTTPTransport(fatal_patterns=quota.fatal_patterns, max_retry_after_s=quota.max_retry_after_s)
+        transport = HTTPTransport(fatal_patterns=quota.fatal_patterns, max_retry_after_s=quota.max_retry_after_s,
+                                  daily_patterns=quota.daily_patterns, transient_patterns=quota.transient_patterns)
     else:
         ep = EndpointCfg()
         llm = LLMConfig(provider=ep.provider, model="", base_url=ep.base_url, api_key_env=ep.api_key_env,

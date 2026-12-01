@@ -33,6 +33,10 @@ class Runtime:
 
     def commit(self, edits: Any, *, session: int | None = None, reason: str = "write",
                attempt: int = 0) -> CommitResult:
+        with self.ws.writing():
+            return self._commit(edits, session=session, reason=reason, attempt=attempt)
+
+    def _commit(self, edits: Any, *, session: int | None, reason: str, attempt: int) -> CommitResult:
         ws, cfg = self.ws, self.ws.cfg
         state = ws.load_state()
         with ws.stage() as st:
@@ -62,6 +66,10 @@ class Runtime:
 
     def ingest_source(self, messages: list[dict], date: str | None = None, ingested: str | None = None):
         """Append a session to Source (code only) and refresh views."""
+        with self.ws.writing():
+            return self._ingest_source(messages, date, ingested)
+
+    def _ingest_source(self, messages: list[dict], date: str | None, ingested: str | None):
         records = self.ws.source.append_session(messages, date, ingested)
         state = self.ws.load_state()
         state["source_digest"] = self.ws.source.digest()

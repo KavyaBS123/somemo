@@ -1,0 +1,345 @@
+<title>How opensomem Works</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@600;700&display=swap">
+<style>
+/* VOICE work: a clean, premium developer product page
+   IDEA a well-made product site whose centrepiece is the working mechanism, stepped through with real files
+   PICTURE the workspace folder in the middle, Writer feeding it through a validator gate, Reader answering from it
+   COLOUR always white (asked for), near-black ink, hairline greys, one blue accent for what is active
+   TYPE Inter Tight 600 + Inter
+   LAYOUT title and actions left, install right; diagram (62%) beside the step panel; phone: title, diagram, panel */
+:root{color-scheme:light;--bg:#ffffff;--ink:#0b0b0c;--muted:#6a6e76;--line:#ebecef;--line2:#dfe1e6;--card:#fafafa;--accent:#2b46f0;--soft:#eef1ff;--code:#f7f7f8;--bad:#c0331f}
+*{box-sizing:border-box;min-width:0}
+html,body{background:#ffffff}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;margin:0;-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-decoration-color:var(--line2);text-underline-offset:3px}
+a:hover{color:var(--accent);text-decoration-color:currentColor}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:600;letter-spacing:-.03em;line-height:1.06;margin:0}
+h1{font-size:clamp(40px,5.6vw,60px);max-width:15ch}
+h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:12px;max-width:22ch}
+h3{font-size:20px;letter-spacing:-.02em}
+p{margin:0 0 12px;max-width:66ch}
+code,pre{font:13.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace}
+pre{background:var(--code);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0;overflow-x:auto;white-space:pre}
+.band{padding-block:clamp(36px,5vw,80px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1200px;margin:0 auto}
+.sep{border-top:1px solid var(--line)}
+nav{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center;padding-block:18px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font:600 18px "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin-right:auto;text-decoration:none;color:var(--ink)}
+.logo i{width:22px;height:22px;border-radius:6px;background:var(--ink);display:grid;place-items:center}
+.logo i::after{content:"";width:8px;height:8px;border:2px solid #fff;border-radius:2px}
+nav a{text-decoration:none;font-size:15px;color:var(--muted)}
+nav a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:500 15px Inter,system-ui,sans-serif;border-radius:999px;padding:10px 20px;min-height:44px;text-decoration:none;border:1px solid var(--line2);background:#fff;color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--ink);color:var(--ink)}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.dark:hover{background:#26272b;color:#fff}
+.btn:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px 56px;align-items:end}
+.lede{font-size:19px;color:var(--muted);margin-top:18px;max-width:52ch}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.install{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line2);border-radius:14px;padding:8px 8px 8px 18px;box-shadow:0 1px 2px rgba(10,10,12,.04)}
+.install code{flex:1;font-size:15px;overflow-x:auto;white-space:nowrap}
+.install code::before{content:"$ ";color:var(--muted)}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pills span{font-size:13.5px;border:1px solid var(--line);border-radius:999px;padding:5px 12px;color:var(--muted);white-space:nowrap}
+.credit{font-size:14px;color:var(--muted);margin:16px 0 0;max-width:60ch}
+button{font:500 14px Inter,system-ui,sans-serif;border-radius:999px;border:1px solid var(--line2);background:#fff;color:var(--ink);padding:8px 16px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--ink)}
+.how{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:32px;margin-top:44px;align-items:stretch}
+.fig{position:relative;height:440px;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 1px 2px rgba(10,10,12,.04)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.panel{display:flex;flex-direction:column;gap:12px}
+.count{font-size:14px;color:var(--muted)}
+.panel h3{font-size:26px}
+.panel p{color:var(--muted)}
+.panel pre{flex:1;min-height:150px;font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap}
+.dots{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.dots button{min-height:6px;height:6px;padding:0;border:0;border-radius:3px;background:var(--line)}
+.dots button[aria-current=true]{background:var(--ink)}
+svg text{font-family:Inter,system-ui,sans-serif;paint-order:stroke;stroke:#fff;stroke-width:4px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+.card h3{font-size:18px;margin-bottom:10px}
+.card pre{font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+.note{font-size:14px;color:var(--muted);margin-top:14px}
+.intro{color:var(--muted);font-size:17px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:14px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;font-size:13.5px;color:var(--muted)}
+td code{font-size:13px;white-space:nowrap}
+.rules{margin:0;padding:0;list-style:none}
+.rules li{padding:11px 0;border-bottom:1px solid var(--line)}
+.rules li:last-child{border-bottom:0}
+.bad{color:var(--bad)}
+.chart{display:grid;gap:16px;margin-top:10px}
+.row{display:grid;grid-template-columns:9em minmax(0,1fr) 9em;gap:14px;align-items:center}
+.track{position:relative;height:28px;border-right:2px solid var(--ink);background:linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/33.333% 100%}
+.bar{position:absolute;top:5px;height:18px;background:var(--accent);border-radius:4px 0 0 4px}
+.ci{position:absolute;top:13px;height:2px;background:var(--ink)}
+.ci::before,.ci::after{content:"";position:absolute;top:-5px;width:2px;height:12px;background:var(--ink)}
+.ci::before{left:0}.ci::after{right:0}
+.val{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px}
+.axis{display:grid;grid-template-columns:9em minmax(0,1fr) 9em;gap:14px;font-size:13px;color:var(--muted)}
+.axis span{display:flex;justify-content:space-between}
+footer{font-size:14.5px;color:var(--muted)}
+footer a{color:var(--muted)}
+@media(max-width:899px){.head,.how{grid-template-columns:minmax(0,1fr)}.panel pre{min-height:0}}
+@media(max-width:600px){.cols{grid-template-columns:minmax(0,1fr)}.fig{height:430px}nav .hide{display:none}.row,.axis{grid-template-columns:6.5em minmax(0,1fr) 5.5em}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--muted);flex:none}.stack td code{white-space:normal}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+
+<div class="band" style="padding-block:0"><div class="wrap">
+<nav aria-label="Main"><a class="logo" href="#top"><i></i>opensomem</a><a href="#how">How it works</a><a class="hide" href="#layers">Layers</a><a class="hide" href="#results">Results</a><a href="#start">Quick start</a><a class="btn" style="min-height:36px;padding:6px 16px" href="https://github.com/KavyaBS123/somemo">GitHub</a></nav>
+</div></div>
+
+<header class="band" id="top"><div class="wrap">
+<div class="head">
+<div>
+<h1>Memory your AI agent organizes itself</h1>
+<p class="lede">An LLM agent keeps long-term memory as plain Markdown notes. Code checks every edit before it lands, and every note cites the exact messages it came from.</p>
+<div class="actions"><a class="btn dark" href="#start">Get started</a><a class="btn" href="#how">See how it works</a></div>
+</div>
+<div>
+<div class="install"><code id="pipcmd">pip install opensomem</code><button type="button" data-copy="pipcmd">Copy</button></div>
+<div class="pills"><span>Any LLM provider</span><span>Plain Markdown</span><span>No dependencies</span><span>MIT licence</span></div>
+<p class="credit">An independent implementation of SoMem by Fu, Qi et al. (<a href="https://arxiv.org/abs/2611.11929">arXiv 2611.11929</a>). Not affiliated with the authors; their official code is <a href="https://github.com/Qi202/SoMem">Qi202/SoMem</a>.</p>
+</div>
+</div>
+
+<section id="how" class="how" aria-label="How it works, step by step">
+<div class="fig" id="fig" role="img" aria-label="Diagram: a conversation is archived in Source; the Writer agent reads memory and proposes edits; the validator accepts or rejects them; accepted edits update Topic notes and Core; code rebuilds the indexes; the Reader agent searches memory and answers with citations."></div>
+<div class="panel">
+<div class="count" id="count"></div>
+<h3 id="stitle"></h3>
+<p id="stext" style="margin:0"></p>
+<pre id="ssnip"></pre>
+<div class="dots" id="dots" aria-label="Steps"></div>
+<div class="ctrl"><button type="button" id="prev">Previous</button><button type="button" id="next">Next</button><button type="button" id="play" aria-pressed="false">Play</button></div>
+</div>
+</section>
+</div></header>
+
+<section class="band" id="revise"><div class="wrap sep" style="padding-top:clamp(36px,5vw,80px)">
+<h2>When a fact changes, the note is revised, not duplicated</h2>
+<p class="intro">The same example after each session. The paragraph keeps its ID <code>^0caf5cdf</code>, so links and timeline entries keep working, and it now cites both sessions.</p>
+<div class="cols" style="margin-top:22px">
+<div class="card"><h3>After session 1, 5 March</h3><pre>The reading group meets on March 18[^e1] at Riverside Library.[^e2] ^0caf5cdf
+
+[^e1]: Time: 2026-03-18; Sources: D1:1
+[^e2]: Time: 2026-03-05; Sources: D1:1, D1:2</pre></div>
+<div class="card"><h3>After session 2, 12 March</h3><pre>The reading group meets on March 18[^e1] at the Community Center; it moved from Riverside Library because the library is under repair.[^e2] ^0caf5cdf
+
+[^e1]: Time: 2026-03-18; Sources: D1:1, D2:1
+[^e2]: Time: 2026-03-12; Sources: D1:1, D2:1</pre></div>
+</div>
+<p class="note">Each footnote gives when it happened and which messages say so. <code>D2:1</code> means session 2, message 1, stored word for word in <code>source/D2.md</code>.</p>
+</div></section>
+
+<section class="band" id="layers" style="padding-top:0"><div class="wrap sep" style="padding-top:clamp(36px,5vw,80px)">
+<h2>Five layers, one folder of Markdown</h2>
+<p class="intro">A workspace built by one model can be read by any other, or by you in a text editor. Only one layer is written by an LLM, and only through validated edits.</p>
+<div class="scroll" style="margin-top:18px"><table class="stack">
+<thead><tr><th>Layer</th><th>Where</th><th>What it holds</th><th>Written by</th></tr></thead>
+<tbody>
+<tr><td data-l="Layer"><b>Source</b></td><td data-l="Where"><code>source/D&lt;n&gt;.md</code></td><td data-l="Holds">Every message word for word, with an ID and a hash. Never edited.</td><td data-l="Written by">Code, once</td></tr>
+<tr><td data-l="Layer"><b>Topic</b></td><td data-l="Where"><code>topics/*.md</code></td><td data-l="Holds">Notes grouped however the Writer decides. Each paragraph has an ID; each claim a dated citation.</td><td data-l="Written by">Writer, validated</td></tr>
+<tr><td data-l="Layer"><b>Core</b></td><td data-l="Where"><code>topics/core.md</code></td><td data-l="Holds">A small, size-capped summary shown with every request: who the user is, standing preferences.</td><td data-l="Written by">Writer, validated</td></tr>
+<tr><td data-l="Layer"><b>Timeline</b></td><td data-l="Where"><code>timeline/</code></td><td data-l="Holds">Every dated claim filed under its year, month and day, pointing back to its note.</td><td data-l="Written by">Code</td></tr>
+<tr><td data-l="Layer"><b>Graph, Recent</b></td><td data-l="Where"><code>views/</code></td><td data-l="Holds">Links and backlinks between notes; the newest notes first.</td><td data-l="Written by">Code</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section class="band" id="rules" style="padding-top:0"><div class="wrap sep cols" style="align-items:start;padding-top:clamp(36px,5vw,80px)">
+<div>
+<h2>What the validator refuses</h2>
+<p class="intro">A proposal is applied to a copy first. If any rule fails, the whole proposal is rejected, the errors go back to the Writer, and memory is untouched.</p>
+<ul class="rules">
+<li>Any change to Source</li>
+<li>A citation to a message that does not exist</li>
+<li>A link to a paragraph that does not exist</li>
+<li>A paragraph with no ID, a duplicate ID, or no citation</li>
+<li>A date that is not a real year, month or day</li>
+<li>A file outside <code>topics/</code></li>
+<li>A Core file over its size limit</li>
+</ul>
+</div>
+<div class="card"><h3>A real rejection</h3><pre>s1.json: session D1 archived as D1:1, D1:2, D1:3
+  attempt 1 rejected:
+    <span class="bad">[paragraph_contract] topics/maya.md:3: paragraph has no evidence footnote</span>
+    <span class="bad">[paragraph_contract] topics/maya.md:5: paragraph has no evidence footnote</span>
+  writer accepted after 2 attempt(s)</pre>
+<p class="note" style="margin-bottom:0">The first draft had uncited claims, so it was sent back; the second passed.</p></div>
+</div></section>
+
+<section class="band" id="results" style="padding-top:0"><div class="wrap sep" style="padding-top:clamp(36px,5vw,80px)">
+<h2>In the paper, one-shot retrieval missed far more answers</h2>
+<p class="intro">Accuracy of each method minus SoMem, in percentage points, with 95% intervals. Lower means worse than SoMem.</p>
+<div class="chart" id="chart"></div>
+<p class="note">Source: Table 11 of the SoMem paper, a 100-question LoCoMo subset with the same Reader for every method. These are the paper's numbers.</p>
+</div></section>
+
+<section class="band" id="start" style="padding-top:0"><div class="wrap sep" style="padding-top:clamp(36px,5vw,80px)">
+<h2>Quick start</h2>
+<div class="cols" style="margin-top:18px">
+<div class="card">
+<h3>Ingest and ask</h3>
+<pre id="cli">pip install opensomem
+export NVIDIA_API_KEY=...
+opensomem -w memory init
+opensomem -w memory ingest s1.json s2.json
+opensomem -w memory ask "When is the meeting?" --trace
+opensomem -w memory validate</pre>
+<div style="margin-top:12px"><button type="button" data-copy="cli">Copy</button></div>
+<p class="note" style="margin-bottom:0">A session file is <code>{"date": "2026-03-05", "messages": [{"speaker": "user", "text": "..."}]}</code>.</p>
+</div>
+<div class="card">
+<h3>Any OpenAI-compatible model</h3>
+<pre id="toml"># memory/somem.toml, written before init
+[writer.llm]
+provider = "openai"
+model = "&lt;model id from your provider&gt;"
+base_url = "https://integrate.api.nvidia.com/v1"
+api_key_env = "NVIDIA_API_KEY"
+max_tokens = 16384
+
+[reader.llm]   # same keys; can be a different model</pre>
+<div style="margin-top:12px"><button type="button" data-copy="toml">Copy</button></div>
+<p class="note" style="margin-bottom:0">Also Anthropic, OpenAI, Gemini, Groq, OpenRouter, or a local Ollama server.</p>
+</div>
+</div>
+</div></section>
+
+<footer class="band" style="padding-top:0"><div class="wrap sep" style="padding-top:32px">
+<p>opensomem is MIT-licensed, by Kavya. The SoMem method is the work of Fu, Qi, Zhang, Deng, Wang, Li, Wu and Zhao, <a href="https://arxiv.org/abs/2611.11929">“Can LLM Agents Organize Their Own Memory?”</a>; official implementation at <a href="https://github.com/Qi202/SoMem">github.com/Qi202/SoMem</a>.</p>
+<p style="margin:0"><a href="https://pypi.org/project/opensomem/">PyPI</a> · <a href="https://github.com/KavyaBS123/somemo">GitHub</a></p>
+</div></footer>
+
+<script>
+{
+const D={
+ source:{t:'source/',s:'original messages, sealed',n:'source/'},
+ topics:{t:'topics/',s:'notes the Writer organizes',n:'topics/'},
+ core:{t:'topics/core.md',s:'shown with every request',n:'core.md'},
+ views:{t:'timeline/  views/',s:'indexes rebuilt by code',n:'views/'}
+};
+const steps=[
+ {t:'A conversation arrives',on:['conv'],e:[],x:'Each chat session is handed over with its date. This is session 2 of the example, on 12 March.',c:'{"date": "2026-03-12", "messages": [\n  {"speaker": "user", "text": "We need to move the reading group\n    to the Community Center because the library is under repair."},\n  {"speaker": "assistant", "text": "Got it, the reading group moves\n    to the Community Center."}]}'},
+ {t:'Source keeps it word for word',on:['conv','source'],e:['e1'],x:'Plain code, no LLM, archives each message under an ID like D2:1, with a hash. Source is write-once: nothing can edit it later.',c:'source/D2.md\n\n## D2:1\n- Speaker: user\n- Observed: 2026-03-12\n- SHA256: 0b6d9933d670eec8…\n\nWe need to move the reading group to the Community Center because the library is under repair.'},
+ {t:'The Writer reads memory first',on:['writer','topics'],e:['e2'],x:'An LLM agent searches the existing notes before writing, so it updates what is already there instead of adding a duplicate.',c:'Writer → bm25_search("reading group", path_filter="topics/")\n\n→ topics/events.md#^0caf5cdf\n  The reading group meets on March 18\n  at Riverside Library.'},
+ {t:'It proposes an edit',on:['writer','gate'],e:['e3'],x:'The Writer never touches files. It sends a proposal: revise paragraph ^0caf5cdf in place and cite both sessions.',c:'{"op": "upsert_paragraph", "id": "0caf5cdf",\n "text": "The reading group meets on March 18[^d] at the\n   Community Center; it moved from Riverside Library\n   because the library is under repair.[^v]",\n "footnotes": {\n   "d": "Time: 2026-03-18; Sources: D1:1, D2:1",\n   "v": "Time: 2026-03-12; Sources: D1:1, D2:1"}}'},
+ {t:'The validator checks it',on:['gate'],e:['e3'],x:'Deterministic checks run on a staged copy: Source unchanged, every citation and link resolves, IDs are unique, Core fits. Any failure sends the errors back and leaves memory untouched.',c:'source_unchanged    ok\nsource_refs         ok   D1:1, D2:1 exist\nlinks               ok\nparagraph_contract  ok   ^0caf5cdf, 2 citations\ntime                ok\npaths               ok   topics/events.md\ncore                ok\n\n→ accepted, installed atomically'},
+ {t:'The notes are updated',on:['gate','topics','core'],e:['e4'],x:'The paragraph keeps its ID. Each claim ends with a footnote giving its date and the Source messages behind it.',c:'topics/events.md\n\n# Events\n\nThe reading group meets on March 18[^e1] at the\nCommunity Center; it moved from Riverside Library\nbecause the library is under repair.[^e2] ^0caf5cdf\n\n[^e1]: Time: 2026-03-18; Sources: D1:1, D2:1\n[^e2]: Time: 2026-03-12; Sources: D1:1, D2:1'},
+ {t:'Indexes rebuild themselves',on:['views'],e:[],x:'After every accepted edit, code (not the LLM) regenerates the Timeline by date, the Graph of links and backlinks, and the list of recent notes.',c:'timeline/2026/03/18.md\n\n# 2026-03-18\n\n- The reading group meets on March 18\n  — topics/events.md#^0caf5cdf\n  — Sources: D1:1, D2:1'},
+ {t:'The Reader answers with evidence',on:['question','reader','answer','topics','views','source'],e:['e6','e7','e8'],x:'A second, read-only agent searches the notes, checks the timeline, confirms the wording in Source, and answers with the message IDs it relied on.',c:'Q: When and where is the meeting, and why did it move?\n\nReader → bm25_search("reading group meeting moved")\nReader → read timeline/2026/03/18.md\nReader → read source/D2.md\n\nA: The reading group meets on March 18, 2026 at the\n   Community Center. It moved from Riverside Library\n   because the library is under repair.\n   evidence: D1:1, D2:1'}
+];
+const fig=document.getElementById('fig');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cur=0,timer=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function layout(W,H){
+ const N={},E={},wide=W>=700,p=14;
+ let F;
+ if(wide){
+  const cw=Math.min(210,W*.25),bh=58,xl=p,xr=W-p-cw,fx=xl+cw+52,fw=xr-52-fx;
+  N.conv={x:xl,y:18,w:cw,h:bh,t:'New conversation',s:'session D2, 12 March'};
+  N.writer={x:xl,y:H*.42-bh/2,w:cw,h:bh,t:'Writer agent',s:'proposes edits'};
+  N.gate={x:xl,y:H-18-bh,w:cw,h:bh,t:'Validator',s:'accepts or rejects'};
+  N.question={x:xr,y:18,w:cw,h:bh,t:'Question',s:'When is the meeting?'};
+  N.reader={x:xr,y:H*.42-bh/2,w:cw,h:bh,t:'Reader agent',s:'search, list, read'};
+  N.answer={x:xr,y:H-18-bh,w:cw,h:bh,t:'Answer',s:'cites D1:1, D2:1'};
+  F={x:fx,y:10,w:fw,h:H-20};
+  const top=40,gap=8,dh=(F.h-top-12-3*gap)/4;
+  ['source','topics','core','views'].forEach((k,i)=>N[k]={x:fx+10,y:F.y+top+i*(dh+gap),w:fw-20,h:dh,t:D[k].t,s:D[k].s,dr:1});
+  const c=n=>n.y+n.h/2,r=n=>n.x+n.w,gx=f=>r(N.conv)+(fx-r(N.conv))*f;
+  E.e1=`M${r(N.conv)} ${c(N.conv)}H${gx(.5)}V${c(N.source)}H${N.source.x}`;
+  E.e2=`M${fx} ${c(N.topics)}H${gx(.35)}V${c(N.writer)}H${r(N.writer)+2}`;
+  E.e3=`M${N.writer.x+N.writer.w/2} ${N.writer.y+N.writer.h}V${N.gate.y}`;
+  E.e4=`M${r(N.gate)} ${c(N.gate)}H${gx(.65)}V${c(N.core)}H${N.core.x}`;
+  const gr=f=>fx+fw+(xr-fx-fw)*f;
+  E.e6=`M${fx+fw} ${c(N.views)}H${gr(.5)}V${c(N.reader)}H${xr-2}`;
+  E.e7=`M${N.question.x+cw/2} ${N.question.y+bh}V${N.reader.y}`;
+  E.e8=`M${N.reader.x+cw/2} ${N.reader.y+bh}V${N.answer.y}`;
+ }else{
+  const g=10,bw=(W-2*p-2*g)/3,bh=48,y3=H-10-bh;
+  [['conv','Session'],['writer','Writer'],['gate','Validator']].forEach(([k,t],i)=>N[k]={x:p+i*(bw+g),y:10,w:bw,h:bh,t,c:1});
+  [['question','Question'],['reader','Reader'],['answer','Answer']].forEach(([k,t],i)=>N[k]={x:p+i*(bw+g),y:y3,w:bw,h:bh,t,c:1});
+  F={x:p,y:10+bh+36,w:W-2*p,h:y3-36-(10+bh+36)};
+  const top=34,dw=(F.w-30)/2,dh=(F.h-top-10-10)/2;
+  ['source','core','topics','views'].forEach((k,i)=>N[k]={x:F.x+10+(i%2)*(dw+10),y:F.y+top+Math.floor(i/2)*(dh+10),w:dw,h:dh,t:D[k].n,s:'',dr:1});
+  const cx=n=>n.x+n.w/2;
+  E.e1=`M${cx(N.conv)} ${10+bh}V${F.y}`;
+  E.e2=`M${cx(N.writer)} ${F.y}V${10+bh+2}`;
+  E.e3=`M${N.writer.x+bw} ${10+bh/2}H${N.gate.x}`;
+  E.e4=`M${cx(N.gate)} ${10+bh}V${F.y}`;
+  E.e6=`M${cx(N.reader)} ${F.y+F.h}V${y3-2}`;
+  E.e7=`M${N.question.x+bw} ${y3+bh/2}H${N.reader.x}`;
+  E.e8=`M${N.reader.x+bw} ${y3+bh/2}H${N.answer.x}`;
+ }
+ return {N,E,F,wide};
+}
+function draw(){
+ const W=fig.clientWidth,H=fig.clientHeight;
+ if(!W||!H)return;
+ const {N,E,F,wide}=layout(W,H),st=steps[cur],on=new Set(st.on),eon=new Set(st.e);
+ let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>`+
+  ['dim','on'].map(k=>`<marker id="m-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(${k=='on'?'--accent':'--line2'})"/></marker>`).join('')+`</defs>`;
+ s+=`<path d="M${F.x} ${F.y+14}V${F.y+F.h-10}q0 10 10 10H${F.x+F.w-10}q10 0 10-10V${F.y+24}q0-10-10-10H${F.x+118}l-10-14H${F.x+10}q-10 0-10 10z" fill="var(--card)" stroke="var(--line)" stroke-width="1.2"/>`;
+ s+=`<text x="${F.x+14}" y="${F.y+11}" font-size="13" font-weight="500" fill="var(--muted)">workspace/</text>`;
+ for(const [k,d] of Object.entries(E)){
+  const a=eon.has(k),dash=(k=='e2'||k=='e6')?' stroke-dasharray="5 5"':'';
+  s+=`<path id="p-${k}" d="${d}" fill="none" stroke="var(${a?'--accent':'--line2'})" stroke-width="${a?2.2:1.3}" marker-end="url(#m-${a?'on':'dim'})"${dash}/>`;
+  if(a&&!reduce)s+=`<circle r="4.5" fill="var(--accent)"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#p-${k}"/></animateMotion></circle>`;
+ }
+ for(const [k,n] of Object.entries(N)){
+  const a=on.has(k);
+  s+=`<rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="${n.dr?9:12}" fill="var(${a?'--soft':'--bg'})" stroke="var(${a?'--accent':'--line2'})" stroke-width="${a?1.8:1}"/>`;
+  if(n.dr)s+=`<rect x="${n.x+n.w-34}" y="${n.y+n.h/2-2.5}" width="22" height="5" rx="2.5" fill="var(${a?'--accent':'--line2'})"/>`;
+  const fw=a?600:500;
+  if(n.c)s+=`<text x="${n.x+n.w/2}" y="${n.y+n.h/2+5}" text-anchor="middle" font-size="14" font-weight="${fw}" fill="var(--ink)">${esc(n.t)}</text>`;
+  else if(n.dr&&!wide)s+=`<text x="${n.x+12}" y="${n.y+n.h/2+5}" font-size="14" font-weight="${fw}" fill="var(--ink)" font-family="ui-monospace,Menlo,monospace">${esc(n.t)}</text>`;
+  else{
+   const mono=n.dr?' font-family="ui-monospace,Menlo,monospace"':'';
+   s+=`<text x="${n.x+14}" y="${n.y+(n.dr?n.h/2-3:25)}" font-size="14" font-weight="${fw}" fill="var(--ink)"${mono}>${esc(n.t)}</text>`;
+   s+=`<text x="${n.x+14}" y="${n.y+(n.dr?n.h/2+16:44)}" font-size="13" fill="var(--muted)">${esc(n.s)}</text>`;
+  }
+ }
+ fig.innerHTML=s+'</svg>';
+}
+const $=id=>document.getElementById(id);
+const dots=$('dots');
+dots.innerHTML=steps.map((st,i)=>`<button type="button" aria-label="Step ${i+1}: ${esc(st.t)}"></button>`).join('');
+function show(i){
+ cur=(i+steps.length)%steps.length;
+ const st=steps[cur];
+ $('count').textContent=`Step ${cur+1} of ${steps.length}`;
+ $('stitle').textContent=st.t;
+ $('stext').textContent=st.x;
+ $('ssnip').textContent=st.c;
+ [...dots.children].forEach((b,j)=>b.setAttribute('aria-current',j==cur));
+ draw();
+}
+function stop(){if(timer){clearInterval(timer);timer=null;$('play').textContent='Play';$('play').setAttribute('aria-pressed','false')}}
+dots.addEventListener('click',e=>{const b=e.target.closest('button');if(b){stop();show([...dots.children].indexOf(b))}});
+$('prev').onclick=()=>{stop();show(cur-1)};
+$('next').onclick=()=>{stop();show(cur+1)};
+$('play').onclick=()=>{if(timer){stop();return}$('play').textContent='Pause';$('play').setAttribute('aria-pressed','true');show(cur+1);timer=setInterval(()=>show(cur+1),4500)};
+document.getElementById('how').addEventListener('keydown',e=>{if(e.key=='ArrowRight'){stop();show(cur+1)}if(e.key=='ArrowLeft'){stop();show(cur-1)}});
+const ro=new ResizeObserver(draw);ro.observe(fig);
+show(0);
+
+const res=[['Full Context',-5,-10,0],['BM25 RAG',-30,-40,-20],['Dense RAG',-42,-54,-32]];
+const lo=-60,pct=v=>(v-lo)/(0-lo)*100;
+$('chart').innerHTML=res.map(([n,v,a,b])=>`<div class="row"><b style="font-weight:500">${esc(n)}</b><div class="track"><div class="bar" style="left:${pct(v)}%;width:${100-pct(v)}%"></div><div class="ci" style="left:${pct(a)}%;width:${pct(b)-pct(a)}%"></div></div><span class="val">${v} pp <span style="color:var(--muted)">[${a}, ${b}]</span></span></div>`).join('')+
+ `<div class="axis"><span></span><span><span>−60</span><span>−40</span><span>−20</span><span>0 = SoMem</span></span><span></span></div>`;
+
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+ const t=$(b.dataset.copy).textContent;
+ try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){b.textContent='Select and copy'}
+ setTimeout(()=>b.textContent='Copy',1800);
+}));
+}
+</script>

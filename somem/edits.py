@@ -30,7 +30,8 @@ from .markdown import (FOOTNOTE_MARK_RE, Block, FootnoteDef, TopicDoc, format_ev
 from .paths import UnsafePathError, check_rel_path, resolve_inside
 from .workspace import load_topics
 
-_TRAILING_ANCHORS_RE = re.compile(r"(?:[ \t]+\^[0-9a-f]{8})+[ \t]*$")
+# Also matches an anchor glued to a footnote marker ("...[^e6]^73edf740"), as seen from a live model.
+_TRAILING_ANCHORS_RE = re.compile(r"(?:[ \t]*\^[0-9a-f]{8})+[ \t]*$")
 
 
 def _strip_anchors(text: str) -> tuple[str, str | None]:

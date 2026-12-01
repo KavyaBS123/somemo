@@ -20,7 +20,7 @@ from pathlib import Path
 
 from .config import load_config
 from .markdown import plain_text
-from .workspace import Workspace
+from .workspace import Workspace, WorkspaceBusy
 
 
 def _model_override(spec: str | None) -> dict:
@@ -63,24 +63,42 @@ def cmd_ingest(args) -> int:
     from .system import load_session_file
     sm = _somem(args)
     rc = 0
-    for f in args.files:
-        messages, date = load_session_file(Path(f))
-        rep = sm.ingest(messages, date)
-        status = "accepted" if rep.write.accepted else "REJECTED (memory unchanged)"
-        print(f"{f}: session D{rep.session} archived as {', '.join(rep.source_ids)}; "
-              f"writer {status} after {rep.write.attempts} attempt(s), {rep.write.turns} turn(s)")
-        for i, errs in enumerate(rep.write.rejections, 1):
-            print(f"  attempt {i} rejected:")
-            for e in errs:
-                print(f"    {e}")
-        if rep.reorganized:
-            print(f"  reorganization: {'accepted' if rep.reorganized.accepted else 'rejected'}"
-                  f" ({rep.reorganized.stopped})")
-        if rep.probe:
-            print(f"  probe: {json.dumps(rep.probe)}")
-        rc |= 0 if rep.write.accepted else 1
+    with sm.ws.writing():  # one lock for the whole command, so no other writer can slip in between files
+        for f in args.files:
+            rc |= _ingest_one(sm, f, load_session_file)
     print(f"usage: {json.dumps(sm.usage())}")
     return rc
+
+
+def write_status(out) -> str:
+    """One line on what the Writer did; says why memory was not updated when it was not."""
+    if out.stopped == "nothing_changed":
+        return "writer had nothing to do (nothing_changed: no Topic file changed since the last pass)"
+    if out.accepted:
+        return f"writer accepted after {out.attempts} attempt(s), {out.turns} turn(s)"
+    why = {"turn_limit": "turn limit reached"}.get(out.stopped, out.stopped or "stopped")
+    if out.attempts == 0:
+        return f"writer made NO PROPOSAL ({why}) after {out.turns} turn(s); Topic unchanged"
+    if out.stopped == "gave_up":
+        return (f"writer proposal REJECTED by the validator on all {out.attempts} attempt(s) "
+                f"({out.turns} turn(s)); Topic unchanged")
+    return (f"writer proposal REJECTED by the validator ({out.attempts} attempt(s)), then {why} "
+            f"after {out.turns} turn(s); Topic unchanged")
+
+
+def _ingest_one(sm, f, load_session_file) -> int:
+    messages, date = load_session_file(Path(f))
+    rep = sm.ingest(messages, date)
+    print(f"{f}: session D{rep.session} archived as {', '.join(rep.source_ids)}; {write_status(rep.write)}")
+    for i, errs in enumerate(rep.write.rejections, 1):
+        print(f"  attempt {i} rejected:")
+        for e in errs:
+            print(f"    {e}")
+    if rep.reorganized:
+        print("  reorganization: " + write_status(rep.reorganized).replace("writer ", "", 1))
+    if rep.probe:
+        print(f"  probe: {json.dumps(rep.probe)}")
+    return 0 if rep.write.accepted else 1
 
 
 def cmd_ask(args) -> int:
@@ -98,8 +116,7 @@ def cmd_ask(args) -> int:
 
 def cmd_reorganize(args) -> int:
     out = _somem(args).reorganize(all_files=args.all)
-    print(f"reorganization {'accepted' if out.accepted else 'rejected'} ({out.stopped or 'final'}); "
-          f"{out.attempts} proposal(s)")
+    print("reorganization: " + write_status(out).replace("writer ", "", 1))
     for i, errs in enumerate(out.rejections, 1):
         print(f"  attempt {i} rejected: " + "; ".join(errs))
     return 0 if out.accepted else 1
@@ -196,7 +213,11 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
-    return args.fn(args)
+    try:
+        return args.fn(args)
+    except WorkspaceBusy as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 3
 
 
 if __name__ == "__main__":

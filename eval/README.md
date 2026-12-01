@@ -72,7 +72,7 @@ From the paper (arXiv 2611.11929, Appendix B, Figure 5, Table 9):
 - Judge prompt `prompts/locomo_judge.txt`: Figure 5, word for word, extracted from the PDF. Line breaks inside
   paragraphs and blank lines between them were rebuilt from the PDF layout. Typographic quotes and
   `Question:{question}` (no space) are kept as printed.
-- Category 1–4 questions, micro-averaged overall accuracy, judge at temperature 0 (the paper used GPT-4o-mini).
+- Category 1–4 questions, micro-averaged overall accuracy, judge at temperature 0.
 - Paired percentile bootstrap with 10,000 samples and seed 20261031. **Difference:** the paper resampled
   *conversations*. Here, as requested, *questions* are resampled. With 1–2 conversations this ignores
   within-conversation correlation, so the intervals are optimistic. The report says so.

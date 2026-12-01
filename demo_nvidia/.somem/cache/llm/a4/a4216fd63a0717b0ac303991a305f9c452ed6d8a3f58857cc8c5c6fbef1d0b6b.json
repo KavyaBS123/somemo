@@ -1,0 +1,1 @@
+{"text": "{\"thought\":\"Check source files for lunch-related content.\",\"tool\":\"bm25_search\",\"args\":{\"query\":\"lunch vegetarian restaurant\",\"path_filter\":\"source/\",\"top_k\":10}}", "input_tokens": 2608, "output_tokens": 60}
