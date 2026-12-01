@@ -98,9 +98,11 @@ class Harness:
         self.force_config = force_config
         q = cfg.quota
         self.llm_transport = CountingTransport(llm_transport) if llm_transport else \
-            HTTPTransport(fatal_patterns=q.fatal_patterns, max_retry_after_s=q.max_retry_after_s)
+            HTTPTransport(fatal_patterns=q.fatal_patterns, max_retry_after_s=q.max_retry_after_s,
+                          daily_patterns=q.daily_patterns, transient_patterns=q.transient_patterns)
         base_embed = CountingTransport(embed_transport) if embed_transport else \
-            HTTPTransport(fatal_patterns=q.fatal_patterns, max_retry_after_s=q.max_retry_after_s)
+            HTTPTransport(fatal_patterns=q.fatal_patterns, max_retry_after_s=q.max_retry_after_s,
+                          daily_patterns=q.daily_patterns, transient_patterns=q.transient_patterns)
         self.embed_counter = base_embed
         self.embed_transport = RetryingTransport(base_embed, max_retries=cfg.embedding.max_retries, sleep=sleep)
         self.context: dict[str, Any] = {}

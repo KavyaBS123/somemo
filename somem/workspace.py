@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 import uuid
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -13,8 +14,23 @@ from .config import DEFAULT_TOML, Config, load_config
 from .markdown import TopicDoc, parse_topic
 from .source import SourceStore, sha256_file
 
+try:
+    import fcntl
+except ImportError:  # pragma: no cover - non-POSIX: no inter-process lock
+    fcntl = None
+
 SWAP_DIRS = ("topics", "timeline", "views")
 META = ".somem"
+LOCK_FILE = "write.lock"
+
+
+class WorkspaceBusy(RuntimeError):
+    """Another process is writing this workspace."""
+
+
+# Held locks in this process, by workspace root: [depth, open lock file]. Lets nested write paths
+# (CLI ingest loop -> SoMem.ingest -> Runtime.commit) share one lock instead of deadlocking on themselves.
+_HELD: dict[str, list] = {}
 
 
 def now_iso() -> str:
@@ -54,6 +70,50 @@ class Workspace:
         self.cfg = cfg or load_config(self.root)
         self.source = SourceStore(self.root)
         self.meta = self.root / META
+
+    # ------------------------------------------------------------------ locking
+    @contextmanager
+    def writing(self):
+        """Exclusive write lock on the workspace across processes (re-entrant within one process).
+
+        Two writers at once corrupt a run for good: Source is write-once, so a second ``ingest`` archives the
+        same sessions again, and the first writer's proposals fail ``source_unchanged``. The lock is an
+        ``flock`` on ``.somem/write.lock``, released by the OS if the process dies, so it never goes stale."""
+        key = str(self.root)
+        held = _HELD.get(key)
+        if held is not None:
+            held[0] += 1
+            try:
+                yield
+            finally:
+                held[0] -= 1
+            return
+        if fcntl is None:
+            yield
+            return
+        self.meta.mkdir(parents=True, exist_ok=True)
+        fh = open(self.meta / LOCK_FILE, "a+", encoding="utf-8")
+        try:
+            fcntl.flock(fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            fh.seek(0)
+            holder = fh.read().strip() or "unknown process"
+            fh.close()
+            raise WorkspaceBusy(f"{self.root} is being written by another process ({holder}); "
+                                "wait for it to finish (or stop it) and try again") from None
+        try:
+            fh.seek(0)
+            fh.truncate()
+            fh.write(f"pid {os.getpid()} since {now_iso()}")
+            fh.flush()
+            _HELD[key] = [1, fh]
+            yield
+        finally:
+            _HELD.pop(key, None)
+            fh.seek(0)
+            fh.truncate()
+            fcntl.flock(fh, fcntl.LOCK_UN)
+            fh.close()
 
     # ------------------------------------------------------------------ setup
     @classmethod

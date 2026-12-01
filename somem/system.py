@@ -74,6 +74,10 @@ class SoMem:
 
     # ------------------------------------------------------------- write path
     def ingest(self, messages: list[dict], date: str | None = None, ingested: str | None = None) -> IngestReport:
+        with self.ws.writing():
+            return self._ingest(messages, date, ingested)
+
+    def _ingest(self, messages: list[dict], date: str | None, ingested: str | None) -> IngestReport:
         records = self.runtime.ingest_source(messages, date, ingested)
         session = records[0].session
         outcome = self.writer.write_session(session)
@@ -90,6 +94,10 @@ class SoMem:
         return report
 
     def reorganize(self, all_files: bool = False) -> WriteOutcome:
+        with self.ws.writing():
+            return self._reorganize(all_files)
+
+    def _reorganize(self, all_files: bool) -> WriteOutcome:
         files = sorted(self.ws.topics()) if all_files else None
         return self.writer.reorganize(files)
 

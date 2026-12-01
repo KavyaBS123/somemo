@@ -25,6 +25,13 @@ class WriteOutcome:
     stopped: str = ""
 
 
+def render_file(path: str, text: str) -> str:
+    """A file's contents as shown to a model: fenced, so the context that follows is not read as part of the
+    file. (Unfenced, a live Writer copied the "## Memory files" and "## Recent memory units" context sections
+    into Core when it rewrote it.)"""
+    return f'<file path="{path}">\n{text.rstrip()}\n</file>'
+
+
 def render_session(records) -> str:
     return "\n".join(f"[{r.id}] {r.speaker} (observed {r.observed}): {r.text}" for r in records)
 
@@ -62,9 +69,10 @@ class Writer:
 
     def _context(self) -> str:
         core = (self.ws.root / self.cfg.core_path).read_text(encoding="utf-8")
-        return (f"## Core ({self.cfg.core_path})\n{core}\n"
-                f"## Memory files\n{render_inventory(self.ws)}\n\n"
-                f"## Recent memory units\n{render_recent(self.ws, self.cfg.reader.recent_k)}\n")
+        return (f"## Core: current contents of {self.cfg.core_path}\n{render_file(self.cfg.core_path, core)}\n\n"
+                f"## Memory files (listing for navigation, not file contents)\n{render_inventory(self.ws)}\n\n"
+                f"## Recent memory units (index for navigation, not file contents)\n"
+                f"{render_recent(self.ws, self.cfg.reader.recent_k)}\n")
 
     def _run(self, prompt_name: str, user: str, *, session: int | None, reason: str) -> WriteOutcome:
         tools_obj = ReadOnlyTools(self.ws.root, self.cfg, self.ws.meta / "cache")

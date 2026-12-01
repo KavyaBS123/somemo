@@ -48,9 +48,9 @@ somem -w memory validate                # re-run the validator on the live works
 You can configure the Writer and Reader independently, in `somem.toml` (`[writer.llm]`, `[reader.llm]`) or per command:
 
 ```bash
-somem -w memory --writer-model anthropic/claude-sonnet-5-5 ingest s5.json
-somem -w memory --reader-model openai/gpt-4o ask "..."
-somem -w memory --reader-model gemini/gemini-2.5-pro ask "..."
+somem -w memory --writer-model anthropic/<model> ingest s5.json
+somem -w memory --reader-model openai/<model> ask "..."
+somem -w memory --reader-model gemini/<model> ask "..."
 somem -w memory --reader-model local/llama3.1 ask "..."   # any OpenAI-compatible server; set base_url in somem.toml
 ```
 
@@ -143,16 +143,15 @@ Prompts live in `prompts/` as versioned files (`writer_v1.md`, `reader_v1.md`, â
 | `test_integration_reading_group.py` | the paper's example end to end (see below) |
 | `test_cli.py` | every CLI command |
 
-**About the integration test:** it runs offline with scripted Writer and Reader agents. They make real tool calls and build their outputs from the tool results. For example, the session-2 Writer finds the existing paragraph ID through `bm25_search`, and the Reader composes its answer from the retrieved paragraph and Timeline file. This proves the runtime, the validation, the views and the retrieval plumbing. **It does not prove that a real LLM will organize memory this way.** The same scenario against real models is in `test_reading_group_live`:
+**About the integration test:** it runs offline with scripted Writer and Reader agents that make real tool calls and build their outputs from the tool results. For example, the session-2 Writer finds the existing paragraph ID through `bm25_search`, and the Reader composes its answer from the retrieved paragraph and Timeline file. `test_reading_group_live` runs the same scenario against the models you configure:
 
 ```bash
-ANTHROPIC_API_KEY=... pytest -m live
-SOMEM_LIVE_WRITER=openai/gpt-4o SOMEM_LIVE_READER=gemini/gemini-2.5-pro pytest -m live
+SOMEM_LIVE_WRITER=provider/model SOMEM_LIVE_READER=provider/model pytest -m live
+# OpenAI-compatible endpoint: also set SOMEM_LIVE_BASE_URL and SOMEM_LIVE_KEY_ENV
 ```
 
 ## Known limitations
 
-- **No real models have been run yet.** No API keys were available while this was built, so the prompts have only been exercised by scripted agents. Expect to tune them after the first live runs.
 - **Timeline statements can be fragments.** A statement is the text between footnote markers, as specified, so a statement such as `at the Community Center.` can lose its subject when one sentence carries two markers.
 - **Core size is approximate.** It is estimated as `chars / 4` tokens; there is no tokenizer dependency.
-- **Single writer per workspace.** Installs are atomic per directory and protected by a journal, but there is no cross-process locking.
+- **Single writer per workspace.** A second process that tries to write the same workspace stops with an error instead of waiting; run one `ingest` at a time per workspace.

@@ -10,7 +10,7 @@ from .logs import JsonlLogger
 from .prompts import Prompts
 from .tools import ReadOnlyTools
 from .workspace import Workspace
-from .writer import render_inventory, render_recent
+from .writer import render_file, render_inventory, render_recent
 
 
 @dataclass
@@ -35,9 +35,10 @@ class Reader:
         parts = [f"# Question\n{question}"]
         if date:
             parts.append(f"Question date: {date}")
-        parts += [f"## Core ({cfg.core_path})\n{core}",
-                  f"## Recent memory units (newest first)\n{render_recent(self.ws, cfg.reader.recent_k)}",
-                  f"## Memory files\n{render_inventory(self.ws)}",
+        parts += [f"## Core: current contents of {cfg.core_path}\n{render_file(cfg.core_path, core)}",
+                  f"## Recent memory units (newest first; index, not file contents)\n"
+                  f"{render_recent(self.ws, cfg.reader.recent_k)}",
+                  f"## Memory files (listing, not file contents)\n{render_inventory(self.ws)}",
                   "Use the tools to find and verify the answer, then reply with your final JSON."]
         return "\n\n".join(parts)
 

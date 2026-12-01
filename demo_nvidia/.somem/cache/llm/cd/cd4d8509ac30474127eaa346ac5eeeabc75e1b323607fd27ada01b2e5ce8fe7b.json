@@ -1,0 +1,1 @@
+{"text": "{\"thought\":\"Search for Maya presenting in topics/maya.md and other files.\",\"tool\":\"embedding_search\",\"args\":{\"query\":\"Maya presenting\",\"path_filter\":\"topics/\"},\"top_k\":10}", "input_tokens": 1503, "output_tokens": 153}

@@ -1,9 +1,12 @@
 source/D1.md
 source/D2.md
 source/D3.md
+source/D4.md
 source/manifest.jsonl
 timeline/2026/05/02.md
 timeline/2026/05/20.md
+timeline/2026/06/10.md
+timeline/2026/07/15.md
 topics/core.md
 topics/maya.md
 views/inventory.txt

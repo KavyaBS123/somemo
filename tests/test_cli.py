@@ -84,3 +84,40 @@ def test_plain_text_session_format(tmp_path):
     msgs, date = load_session_file(p)
     assert date == "2026-03-05" and [m["speaker"] for m in msgs] == ["user", "assistant"]
     assert msgs[1]["text"].endswith("continued line")
+
+
+# ------------------------------------------------------------------ write lock + status messages
+
+def test_second_writer_is_refused_while_workspace_is_locked(demo_ws, capsys):
+    """Two concurrent ingests duplicated sessions in write-once Source; now the second one refuses to start."""
+    import subprocess
+    import sys
+
+    from somem.workspace import Workspace
+    w = ["-w", str(demo_ws)]
+    assert main(w + ["init"]) == 0
+    ws = Workspace(demo_ws)
+    with ws.writing():                       # this process is "the first ingest"
+        with ws.writing():                   # re-entrant within one process
+            pass
+        proc = subprocess.run([sys.executable, "-m", "somem.cli", *w, "ingest", str(EX / "session1.json")],
+                              capture_output=True, text=True)
+    assert proc.returncode == 3
+    assert "being written by another process (pid" in proc.stderr
+    assert ws.source.session_count() == 0, "the refused ingest must not archive anything"
+    capsys.readouterr()
+    assert main(w + ["ingest", str(EX / "session1.json")]) == 0   # free again once released
+    assert Workspace(demo_ws).source.session_count() == 1          # fresh object: SourceStore caches records
+
+
+def test_write_status_says_why_topic_was_not_updated():
+    from somem.cli import write_status
+    from somem.writer import WriteOutcome
+    assert write_status(WriteOutcome(True, attempts=2, turns=6)).startswith("writer accepted after 2 attempt(s)")
+    assert "NO PROPOSAL (turn limit reached) after 13 turn(s)" in write_status(
+        WriteOutcome(False, attempts=0, turns=13, stopped="turn_limit"))
+    assert "REJECTED by the validator on all 4 attempt(s)" in write_status(
+        WriteOutcome(False, attempts=4, turns=10, stopped="gave_up"))
+    assert "REJECTED by the validator (1 attempt(s)), then turn limit reached" in write_status(
+        WriteOutcome(False, attempts=1, turns=13, stopped="turn_limit"))
+    assert "nothing_changed" in write_status(WriteOutcome(True, stopped="nothing_changed"))

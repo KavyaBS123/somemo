@@ -9,3 +9,5 @@
 {"type": "record", "id": "D3:1", "session": 3, "index": 1, "speaker": "user", "text": "Bad news: the Kestrel deadline slipped to July 15 because the Dagster license approval is stuck.", "observed": "2026-06-10", "sha256": "d4526c578e8dab1bb0f35e4b4ed6e99c8fa81a5f1726e1878d6f8f6534740534", "path": "source/D3.md"}
 {"type": "record", "id": "D3:2", "session": 3, "index": 2, "speaker": "user", "text": "Also, can you recommend a lunch spot near the office for my team? Six people.", "observed": "2026-06-10", "sha256": "dbec39f721204d7d45030c1ea25c0b49d8a45e5b959327a82b847d141ed30626", "path": "source/D3.md"}
 {"type": "file", "path": "source/D3.md", "sha256": "b004fbae2a8b98d9011e4555315f85f8630c4790852a49e39b285714c803254c"}
+{"type": "record", "id": "D4:1", "session": 4, "index": 1, "speaker": "user", "text": "Kestrel shipped yesterday! Priya wants me to present it at the August 3 all-hands.", "observed": "2026-07-16", "sha256": "aa0e95887ac700db5a418379f2bc72449816383ede42653960624dfd260905f9", "path": "source/D4.md"}
+{"type": "file", "path": "source/D4.md", "sha256": "0f4800411e320cd2f4618ef5b87f89e018429720fbda3756d7aea36083594441"}

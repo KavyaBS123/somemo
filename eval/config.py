@@ -10,7 +10,7 @@ from typing import Any
 
 from somem.config import Config, EmbeddingConfig, LLMConfig
 
-from .transport import DEFAULT_FATAL_PATTERNS
+from .transport import DEFAULT_DAILY_PATTERNS, DEFAULT_FATAL_PATTERNS, DEFAULT_TRANSIENT_PATTERNS
 
 SYSTEMS = ("full_context", "bm25_rag", "dense_rag", "somem", "somem_no_topic")
 PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
@@ -80,6 +80,8 @@ class SoMemCfg:
 
 @dataclass
 class QuotaCfg:
+    daily_patterns: list[str] = field(default_factory=lambda: list(DEFAULT_DAILY_PATTERNS))
+    transient_patterns: list[str] = field(default_factory=lambda: list(DEFAULT_TRANSIENT_PATTERNS))
     fatal_patterns: list[str] = field(default_factory=lambda: list(DEFAULT_FATAL_PATTERNS))
     max_retry_after_s: float = 600.0
 
