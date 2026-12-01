@@ -88,13 +88,16 @@ def build_request(cfg: LLMConfig, system: str, messages: list[dict[str, str]], s
         headers = {"x-api-key": _key(cfg) or "", "anthropic-version": "2023-06-01"}
         body = {"model": cfg.model, "max_tokens": cfg.max_tokens, "system": system,
                 "messages": messages, "temperature": cfg.temperature}
+        if not system:
+            del body["system"]
         return url, headers, body
     if p in ("openai", "local"):
         url = (cfg.base_url or ("https://api.openai.com/v1" if p == "openai" else "http://localhost:11434/v1")) \
             + "/chat/completions"
         key = _key(cfg) if p == "openai" or cfg.api_key_env else None
         headers = {"authorization": f"Bearer {key}"} if key else {}
-        body = {"model": cfg.model, "messages": [{"role": "system", "content": system}, *messages],
+        sys_msg = [{"role": "system", "content": system}] if system else []
+        body = {"model": cfg.model, "messages": [*sys_msg, *messages],
                 "temperature": cfg.temperature, "seed": seed}
         body["max_completion_tokens" if p == "openai" else "max_tokens"] = cfg.max_tokens
         return url, headers, body
@@ -102,7 +105,7 @@ def build_request(cfg: LLMConfig, system: str, messages: list[dict[str, str]], s
         url = (cfg.base_url or "https://generativelanguage.googleapis.com/v1beta") \
             + f"/models/{cfg.model}:generateContent"
         headers = {"x-goog-api-key": _key(cfg) or ""}
-        body = {"systemInstruction": {"parts": [{"text": system}]},
+        body = {**({"systemInstruction": {"parts": [{"text": system}]}} if system else {}),
                 "contents": [{"role": "model" if m["role"] == "assistant" else "user",
                               "parts": [{"text": m["content"]}]} for m in messages],
                 "generationConfig": {"temperature": cfg.temperature, "maxOutputTokens": cfg.max_tokens,

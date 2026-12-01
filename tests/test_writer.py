@@ -96,3 +96,18 @@ def test_probe_triggers_repair(tmp_path):
     rep = sm.ingest(S1, "2026-03-05")
     assert rep.probe["correct"] is False and rep.probe["repair_accepted"] is True
     assert "Riverside" in (sm.ws.root / "topics/events.md").read_text()
+
+
+def test_copied_anchor_in_text_is_not_duplicated(tmp_path):
+    """Live models sometimes echo the paragraph's `^id` into `text`; the runtime must not double it."""
+    sm = make(tmp_path, writer=[GOOD])
+    sm.ingest(S1, "2026-03-05")
+    pid = sm.ws.topics()["topics/events.md"].paragraphs()[0].pid
+    revised = f"Reading group moved to the Community Center.[^a] ^{pid}"
+    sm.writer.client = scripted([proposal(para("topics/events.md", revised,
+                                               {"a": "Time: 2026-03-18; Sources: D1:1, D2:1"}, id=pid))])
+    assert sm.ingest(S2, "2026-03-12").write.accepted
+    raw = (sm.ws.root / "topics/events.md").read_text()
+    assert raw.count(f"^{pid}") == 1, raw
+    paras = sm.ws.topics()["topics/events.md"].paragraphs()
+    assert [b.pid for b in paras] == [pid] and not paras[0].text.endswith(pid)

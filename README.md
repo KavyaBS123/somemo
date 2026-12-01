@@ -134,7 +134,7 @@ Prompts live in `prompts/` as versioned files (`writer_v1.md`, `reader_v1.md`, â
 
 | File | Covers |
 |------|--------|
-| `test_validator.py` | at least one failing case per rule (25 cases) plus a valid baseline |
+| `test_validator.py` | at least one failing case per rule (27 cases) plus a valid baseline |
 | `test_staging.py` | accept installs; reject / partial failure / path escape leave every byte unchanged; crash recovery; paragraph ops and link repair; deterministic IDs |
 | `test_source.py` | verbatim archive, read-only files, no overwrite, Writer cannot touch Source, tamper detection blocks commits |
 | `test_views.py` | golden files for timeline/relations/recent/inventory (`UPDATE_GOLDEN=1` to regenerate), determinism, precision routing |

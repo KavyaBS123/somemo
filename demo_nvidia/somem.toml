@@ -1,0 +1,15 @@
+[writer.llm]
+provider = "openai"
+model = "nvidia/nemotron-3.5-lightning-30b-a3b"
+base_url = "https://integrate.api.nvidia.com/v1"
+api_key_env = "NVIDIA_API_KEY"
+max_tokens = 16384
+timeout_s = 300
+
+[reader.llm]
+provider = "openai"
+model = "nvidia/nemotron-3.5-lightning-30b-a3b"
+base_url = "https://integrate.api.nvidia.com/v1"
+api_key_env = "NVIDIA_API_KEY"
+max_tokens = 16384
+timeout_s = 300

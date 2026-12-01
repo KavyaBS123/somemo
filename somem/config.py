@@ -85,6 +85,11 @@ class EmbeddingConfig:
     base_url: str | None = None
     api_key_env: str | None = None
     dims: int = 512                      # hashing backend only
+    # Asymmetric retrieval models (e.g. NVIDIA's embedqa family) need an input type per side; None = not sent.
+    input_type_query: str | None = None
+    input_type_passage: str | None = None
+    batch_size: int = 64
+    cache_dir: str | None = None         # default: <workspace>/.somem/cache/emb
 
 
 @dataclass

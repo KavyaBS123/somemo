@@ -21,5 +21,6 @@ packages = ["somem"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]
 markers = ["live: calls a real LLM provider (needs API keys; skipped by default)"]
 addopts = "-m 'not live'"

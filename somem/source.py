@@ -128,8 +128,12 @@ class SourceStore:
         return errors
 
     # ----------------------------------------------------------------- writing
-    def append_session(self, messages: list[dict], date: str | None = None) -> list[SourceRecord]:
-        """Archive a session verbatim. Returns the new records."""
+    def append_session(self, messages: list[dict], date: str | None = None,
+                       ingested: str | None = None) -> list[SourceRecord]:
+        """Archive a session verbatim. Returns the new records.
+
+        ``ingested`` overrides the wall-clock ingestion timestamp (evaluations pass a fixed value so the
+        rendered Source, and therefore every prompt built from it, is reproducible)."""
         if not messages:
             raise ValueError("session has no messages")
         self.dir.mkdir(parents=True, exist_ok=True)
@@ -138,7 +142,7 @@ class SourceStore:
         path = self.root / rel
         if path.exists():
             raise SourceIntegrityError(f"{rel} already exists; refusing to overwrite Source")
-        ingested = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+        ingested = ingested or datetime.now(timezone.utc).replace(microsecond=0).isoformat()
         records = []
         for i, msg in enumerate(messages, start=1):
             text = str(msg.get("text", msg.get("content", "")))

@@ -60,9 +60,9 @@ class Runtime:
                         touched=result.touched, assigned_ids=result.assigned_ids, edits=edits)
         return result
 
-    def ingest_source(self, messages: list[dict], date: str | None = None):
+    def ingest_source(self, messages: list[dict], date: str | None = None, ingested: str | None = None):
         """Append a session to Source (code only) and refresh views."""
-        records = self.ws.source.append_session(messages, date)
+        records = self.ws.source.append_session(messages, date, ingested)
         state = self.ws.load_state()
         state["source_digest"] = self.ws.source.digest()
         self.ws.save_state(state)

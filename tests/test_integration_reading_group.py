@@ -125,9 +125,14 @@ def test_reading_group_live(tmp_path):
     cfg = Config()
     for llm, spec in ((cfg.writer.llm, spec_w), (cfg.reader.llm, spec_r)):
         llm.provider, _, llm.model = spec.partition("/")
+        llm.base_url = os.environ.get("SOMEM_LIVE_BASE_URL") or llm.base_url
+        llm.api_key_env = os.environ.get("SOMEM_LIVE_KEY_ENV") or llm.api_key_env
+        llm.base_url = os.environ.get("SOMEM_LIVE_BASE_URL") or llm.base_url
+        llm.api_key_env = os.environ.get("SOMEM_LIVE_KEY_ENV") or llm.api_key_env
     sm = SoMem(tmp_path / "mem", cfg)
     assert sm.ingest(*SESSION_1).write.accepted
     assert sm.ingest(*SESSION_2).write.accepted
     check_memory(sm, file_hashes(sm.ws.root, "source"))
     a = sm.ask(QUESTION, date="2026-03-15").answer.lower()
+    a = " ".join(a.replace("*", " ").split())  # normalize unicode spaces and markdown bold
     assert ("march 18" in a or "18 march" in a or "2026-03-18" in a) and "community center" in a and "repair" in a

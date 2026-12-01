@@ -1,0 +1,71 @@
+# LoCoMo evaluation config. Copy to eval/config.toml and fill in [judge].model.
+# Every key is optional except the judge model; defaults live in eval/config.py.
+
+[run]
+data = "eval/data/locomo10.json"      # snap-research/locomo data/locomo10.json
+conversations = ["conv-26"]           # 1-2 sample_ids, e.g. ["conv-26", "conv-30"]
+categories = [1, 2, 3, 4]             # 5 = adversarial (no gold answer), excluded as in the paper
+limit_per_category = 0                # 0 = all questions; N = first N per category, for a cheap pilot
+systems = ["full_context", "bm25_rag", "dense_rag", "somem", "somem_no_topic"]
+cache_dir = "eval/cache"              # persistent LLM + embedding cache, shared by all runs
+on_error = "stop"                     # stop | record (non-quota failure on a single question)
+seed = 0
+
+[endpoint]                            # shared by writer/reader/embeddings unless overridden
+provider = "openai"                   # OpenAI-compatible chat/completions
+base_url = "https://integrate.api.nvidia.com/v1"
+api_key_env = "NVIDIA_API_KEY"
+
+[writer]
+model = "nvidia/nemotron-3.5-lightning-30b-a3b"
+temperature = 0.0
+max_tokens = 4096
+
+[reader]                              # used by every system
+model = "nvidia/nemotron-3.5-lightning-30b-a3b"
+temperature = 0.0
+max_tokens = 4096
+
+[judge]                               # ONE fixed model for every system. The paper used GPT-4o-mini, temperature 0:
+# provider = "openai"
+# base_url = "https://api.openai.com/v1"
+# api_key_env = "OPENAI_API_KEY"
+# model = "gpt-4o-mini"
+model = "REPLACE_ME"
+temperature = 0.0
+max_tokens = 1024
+
+[embedding]                           # dense RAG + SoMem's embedding_search
+backend = "openai"                    # any OpenAI-compatible /embeddings endpoint
+model = "nvidia/nv-embedqa-e5-v5"     # check that your key can use it; asymmetric models need input types:
+input_type_query = "query"
+input_type_passage = "passage"
+batch_size = 16
+
+[rag]
+top_k = 10                            # the paper does not state top-k for LoCoMo; this is our choice
+
+[somem]
+reorg_every_n_sessions = 5
+final_reorg = false
+writer_max_turns = 12
+writer_max_retries = 3
+reader_max_turns = 20
+reader_interface = "tools"
+
+[quota]
+# A 429 matching any of these (body or headers), a Retry-After above max_retry_after_s, or HTTP 402 stops the
+# run immediately (exit code 75); other 429s are retried with backoff.
+# fatal_patterns = ["daily", "per[ _-]?day", ...]
+max_retry_after_s = 600
+
+[writer_metrics]
+citation_judge = true                 # judge whether each cited statement is supported by its Source records
+citation_sample = 0                   # 0 = all cited statements; N = fixed-seed sample of N per conversation
+core_dup_jaccard = 0.8
+
+[report]
+bootstrap_samples = 10000
+bootstrap_seed = 20261031
+ci = 0.95
+reference_system = "somem"
