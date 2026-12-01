@@ -329,3 +329,6 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-
 .glegend .lm{background:#ecf8f0;border:2px solid #2fb46b}
 .glegend .ll{width:18px;height:0;border-top:2px dashed #a9b6fb;border-radius:0}
 .gfit{position:absolute;right:12px;top:12px;min-height:32px;padding:4px 14px;font-size:13px;background:#fff}
+.setrow{display:flex;flex-wrap:wrap;gap:8px}
+.setrow .btn{flex:1 1 auto}
+.phd .btn.sm{min-height:32px;padding:4px 12px;font-size:13px}

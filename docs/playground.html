@@ -18,13 +18,13 @@
 <div class="pgwrap">
 <main class="pg">
 <section class="pane chat" aria-label="Chat">
-<div class="phd"><h1>Playground</h1><span class="pill" id="status">Starting…</span></div>
+<div class="phd"><h1>Playground</h1><button type="button" class="btn sm" id="changeKey" hidden>Change model or key</button><span class="pill" id="status">Starting…</span></div>
 <div class="chatlog" id="log" aria-live="polite">
 <div class="setup" id="setup">
 <h3>Watch memory build itself</h3>
 <p>Every message you send is saved word for word, then the Writer turns it into organized notes, and the validator checks each change. The memory appears on the right as it forms.</p>
 <button type="button" class="btn dark" id="playEx" disabled>Play the example (no key needed)</button>
-<div class="or">or use your own model</div>
+<div class="or" id="orLine">or use your own model</div>
 <div class="fields">
 <label>Provider<select id="prov">
 <option value="openai">OpenAI</option>
@@ -38,7 +38,7 @@
 <label class="full" id="baseRow" hidden>Base URL<input id="base" placeholder="https://…/v1" autocomplete="off" spellcheck="false"></label>
 <label class="full">API key<input id="key" type="password" placeholder="your key" autocomplete="off" spellcheck="false"></label>
 </div>
-<button type="button" class="btn" id="connect" disabled>Connect</button>
+<div class="setrow"><button type="button" class="btn" id="connect" disabled>Connect</button><button type="button" class="btn" id="fresh" hidden>Start fresh</button><button type="button" class="btn" id="cancelSetup" hidden>Cancel</button></div>
 <p class="fine">Your key stays in this tab, is sent only to the provider you pick, and is never saved. Some providers, such as NVIDIA, don't accept calls from web pages; use the command line for those.</p>
 </div>
 </div>

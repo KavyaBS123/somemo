@@ -60,6 +60,8 @@ function onMsg(m) {
     case "loaded": loaded = true; setStatus("Ready"); enableSetup(); render(); break;
     case "fatal": setStatus("Unavailable"); sys("bad", esc(m.message)); break;
     case "ready":
+      stopTyping();
+      $("changeKey").hidden = m.mode !== "live";
       busy = false; snap = m.snapshot; prevText = paraMap(snap); changed = {}; checks.ok = checks.bad = 0; render();
       if (G) { G.reset(); G.update(snap); }
       if (m.mode === "example") {
@@ -67,7 +69,7 @@ function onMsg(m) {
         sys("", "Example loaded: two short conversations about a reading group, then a question. Press <b>Send</b> to add each one and watch the memory on the right.");
       } else {
         mode = "live"; setStatus("Connected", true);
-        sys("", "Connected. Tell it things to remember, then switch to <b>Ask</b> to question its memory.");
+        sys("", `Connected to ${esc(current)}. Tell it things to remember, then switch to <b>Ask</b> to question its memory. Use <b>Change model or key</b> above to switch anytime.`);
       }
       prepare(); break;
     case "thinking": typing(m.role === "writer" ? "Writer is organizing memory…" : "Reader is looking through memory…"); break;
@@ -98,6 +100,8 @@ function onMsg(m) {
       }
       done(); break;
     }
+    case "note": sys("", esc(m.text)); break;
+    case "reconfigured": stopTyping(); busy = false; setup.hidden = true; sys("ok", `Now using ${esc(current)}. Everything in memory was kept.`); prepare(); break;
     case "error": stopTyping(); sys("bad", esc(m.message)); if (m.snapshot) update(m.snapshot); done(); break;
   }
 }
@@ -159,15 +163,30 @@ function startExample() {
 function finishExample() {
   sys("ok", "That's the whole example: the note was revised in place, both sessions are cited, and the answer points back to the original messages.");
   sys("", "Now try your own conversation with your own model below.");
-  log.appendChild(setup); setup.hidden = false; scroll();
+  openSetup(false);
+}
+let current = "";
+function openSetup(keep) {
+  setup.dataset.keep = keep ? "1" : "0";
+  $("connect").textContent = keep ? "Update, keep memory" : "Connect";
+  $("fresh").hidden = $("cancelSetup").hidden = !keep;
+  $("playEx").hidden = $("orLine").hidden = keep;
+  log.appendChild(setup); setup.hidden = false; scroll(); if (keep) $("key").focus();
 }
 function connect() {
   const p = $("prov").value, conf = PROV[p], model = $("model").value.trim(), key = $("key").value.trim();
   const base = conf.base === null ? $("base").value.trim() : conf.base;
   if (!model || !key || (conf.base === null && !base)) { sys("bad", "Fill in the model id, the API key" + (conf.base === null ? " and the base URL" : "") + "."); return; }
   try { localStorage.setItem("pg-prefs", JSON.stringify({ p, model, base: $("base").value.trim() })); } catch (e) { /* optional */ }
-  resetChat(); setup.hidden = true; busy = true; askMode = false; prepare(); typing("Connecting…");
-  worker.postMessage({ type: "setup", mode: "live", provider: conf.provider, base_url: base, model, key, max_tokens: 8192 });
+  current = `${$("prov").selectedOptions[0].textContent} · ${model}`;
+  const msg = { provider: conf.provider, base_url: base, model, key, max_tokens: 8192 };
+  if (setup.dataset.keep === "1" && mode === "live") {
+    setup.hidden = true; busy = true; prepare(); typing("Switching model…");
+    worker.postMessage({ type: "reconfigure", ...msg });
+  } else {
+    resetChat(); setup.hidden = true; busy = true; askMode = false; prepare(); typing("Connecting…");
+    worker.postMessage({ type: "setup", mode: "live", ...msg });
+  }
   $("key").value = "";
 }
 function provChanged() { $("baseRow").hidden = $("prov").value !== "custom"; }
@@ -243,6 +262,9 @@ document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click
 document.addEventListener("click", e => { const c = e.target.closest(".chip"); if (c && c.dataset.src) showSources(c.dataset.src); });
 $("playEx").addEventListener("click", startExample);
 $("connect").addEventListener("click", connect);
+$("fresh").addEventListener("click", () => { setup.dataset.keep = "0"; connect(); });
+$("cancelSetup").addEventListener("click", () => { setup.hidden = true; });
+$("changeKey").addEventListener("click", () => openSetup(true));
 $("prov").addEventListener("change", provChanged);
 $("mTell").addEventListener("click", () => setAsk(false));
 $("mAsk").addEventListener("click", () => setAsk(true));
